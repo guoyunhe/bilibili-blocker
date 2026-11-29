@@ -29,6 +29,6 @@ export default defineConfig({
     },
   }),
   webExt: {
-    startUrls: ['https://www.bilibili.com/', 'https://space.bilibili.com/35469714679421155'],
+    startUrls: ['https://www.bilibili.com/', 'https://space.bilibili.com/3546971467942113'],
   },
 });
