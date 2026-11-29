@@ -22,25 +22,29 @@ function App() {
   const [activeTab, setActiveTab] = useState<Tab>('rules');
   const [lists, setLists] = useState<UserLists>({ blacklist: [], whitelist: [] });
 
+  const loadPopupData = useCallback(async () => {
+    const [s, c, l] = await Promise.all([
+      browser.runtime.sendMessage({ type: 'GET_RULE_SOURCES' }),
+      browser.runtime.sendMessage({ type: 'GET_CONFIG' }),
+      browser.runtime.sendMessage({ type: 'GET_USER_LISTS' }),
+    ]);
+    console.log('loaded sources', s);
+    setSources((s as RuleSource[]) ?? []);
+    setConfig((c as Config) ?? {});
+    setLists((l as UserLists) ?? { blacklist: [], whitelist: [] });
+  }, []);
+
   useEffect(() => {
     (async () => {
       try {
-        const [s, c, l] = await Promise.all([
-          browser.runtime.sendMessage({ type: 'GET_RULE_SOURCES' }),
-          browser.runtime.sendMessage({ type: 'GET_CONFIG' }),
-          browser.runtime.sendMessage({ type: 'GET_USER_LISTS' }),
-        ]);
-        console.log('loaded sources', s);
-        setSources((s as RuleSource[]) ?? []);
-        setConfig((c as Config) ?? {});
-        setLists((l as UserLists) ?? { blacklist: [], whitelist: [] });
+        await loadPopupData();
       } catch (err) {
         console.error('Failed to load config:', err);
       } finally {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [loadPopupData]);
 
   const handleUserEntry = useCallback(
     async (list: 'blacklist' | 'whitelist', entry: UserEntry, enabled: boolean) => {
@@ -214,7 +218,7 @@ function App() {
           onRemove={(entry) => handleUserEntry('whitelist', entry, false)}
         />
       ) : (
-        <SettingsTab config={config} onToggle={handleToggle} />
+        <SettingsTab config={config} onToggle={handleToggle} onSynced={loadPopupData} />
       )}
     </div>
   );

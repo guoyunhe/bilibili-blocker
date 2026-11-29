@@ -3,12 +3,15 @@ import { defineConfig } from 'wxt';
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
-  manifest: {
+  manifest: ({ manifestVersion }) => ({
     name: '__MSG_extensionName__',
     description: '__MSG_extensionDescription__',
     default_locale: 'en',
-    permissions: ['storage'],
+    permissions: ['storage', 'alarms'],
     host_permissions: ['*://*.bilibili.com/*', 'https://bilibili-blocker.guoyunhe.me/*'],
+    ...(manifestVersion === 2
+      ? { optional_permissions: ['https://*/*', 'http://*/*'] }
+      : { optional_host_permissions: ['https://*/*', 'http://*/*'] }),
     web_accessible_resources: [
       {
         resources: ['icon/*.png'],
@@ -24,7 +27,7 @@ export default defineConfig({
         },
       },
     },
-  },
+  }),
   webExt: {
     startUrls: ['https://www.bilibili.com/', 'https://space.bilibili.com/3546971467942113'],
   },

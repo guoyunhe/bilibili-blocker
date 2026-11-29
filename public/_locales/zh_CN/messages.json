@@ -35,6 +35,60 @@
   "hideRecommendedSwipe": {
     "message": "隐藏推荐轮播"
   },
+  "syncSectionTitle": {
+    "message": "云同步（S3 兼容）"
+  },
+  "syncEnable": {
+    "message": "开启自动同步"
+  },
+  "syncEndpoint": {
+    "message": "Endpoint"
+  },
+  "syncRegion": {
+    "message": "Region"
+  },
+  "syncBucket": {
+    "message": "Bucket"
+  },
+  "syncObjectKey": {
+    "message": "文件路径"
+  },
+  "syncInterval": {
+    "message": "间隔(分)"
+  },
+  "syncAccessKeyId": {
+    "message": "Access Key ID"
+  },
+  "syncSecretAccessKey": {
+    "message": "Secret Access Key"
+  },
+  "syncSave": {
+    "message": "保存"
+  },
+  "syncTest": {
+    "message": "测试连接"
+  },
+  "syncNow": {
+    "message": "立即同步"
+  },
+  "syncSyncing": {
+    "message": "同步中..."
+  },
+  "syncSaved": {
+    "message": "同步配置已保存"
+  },
+  "syncTestSuccess": {
+    "message": "连接成功"
+  },
+  "syncSuccess": {
+    "message": "同步完成"
+  },
+  "syncLastSynced": {
+    "message": "上次同步："
+  },
+  "syncPermissionDenied": {
+    "message": "未授予该 Endpoint 的网络访问权限"
+  },
   "uidPlaceholder": {
     "message": "UID"
   },
