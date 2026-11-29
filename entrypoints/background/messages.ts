@@ -10,6 +10,7 @@ import {
   notifyUserEntryUpdated,
   refreshRules,
 } from './rules';
+import { getUserLevel } from './user-level';
 import { getUserLists, normalizeEntry, setUserLists } from './user-lists';
 
 const ADD_RULE_UIDS_MESSAGE_TYPE = 'ADD_RULE_UIDS';
@@ -32,6 +33,8 @@ export function registerMessageHandlers(): void {
       }
       case 'GET_ACCOUNT_DATA':
         return fetchUserAccount(message.uid ?? '');
+      case 'GET_USER_LEVEL':
+        return getUserLevel(message.uid ?? '');
       case 'GET_CONFIG':
         return storage.getItem<Record<string, boolean>>('local:config');
       case 'SET_CONFIG':

@@ -4,6 +4,7 @@ import { formatRating } from '../../utils/rating';
 import { SERVER_URL, type UserAccountData } from '../../utils/server-api';
 import { getUidFromUrl } from '../../utils/uid';
 
+import { createHoverCardController } from './hover-card';
 import contentStyle from './style.css?raw';
 
 const HIDE_STYLE_ID = 'bilibili-blocker-hide-style';
@@ -230,6 +231,27 @@ export default defineContentScript({
     const uidVersions = new Map<string, number>();
     injectHideStyle();
 
+    const hoverCard = createHoverCardController({
+      getAccountData: (uid) => userAccountDataCache.get(uid),
+      requestAccountData: (uid) => requestUserAccountData(uid),
+    });
+
+    browser.runtime
+      .sendMessage({ type: 'GET_CONFIG' })
+      .then((config: unknown) => {
+        const record =
+          typeof config === 'object' && config !== null
+            ? (config as Record<string, boolean>)
+            : null;
+        hoverCard.updateSettings({
+          enabled: record?.enableHoverCard ?? false,
+          showUserLevel: record?.showHoverUserLevel ?? false,
+        });
+      })
+      .catch((err) => {
+        console.error('Failed to load hover card settings:', err);
+      });
+
     function requestBlockedStatus(uid: string) {
       if (pendingChecks.has(uid) || blockedUidCache.has(uid)) return;
 
@@ -268,6 +290,7 @@ export default defineContentScript({
         .sendMessage({ type: 'GET_ACCOUNT_DATA', uid })
         .then((response: unknown) => {
           userAccountDataCache.set(uid, response as UserAccountData);
+          hoverCard.notifyAccountDataUpdated(uid);
           processUidCards(
             uid,
             blockedUidCache,
@@ -381,8 +404,16 @@ export default defineContentScript({
     });
     void refreshVisibleBlockedStatuses();
 
-    // Listen for rule updates from background
+    // Listen for rule and setting updates from background/popup
     browser.runtime.onMessage.addListener((message) => {
+      if (message.type === 'SETTING_UPDATED') {
+        hoverCard.updateSettings({
+          enabled: message.enableHoverCard ?? false,
+          showUserLevel: message.showHoverUserLevel ?? false,
+        });
+        return;
+      }
+
       if (
         message.type === 'USER_ENTRY_UPDATED' &&
         typeof message.uid === 'string' &&
@@ -393,6 +424,9 @@ export default defineContentScript({
         uidVersions.set(uid, (uidVersions.get(uid) ?? 0) + 1);
         pendingChecks.delete(uid);
         blockedUidCache.set(uid, message.isBlocked);
+        if (message.isBlocked) {
+          hoverCard.notifyUserBlocked(uid);
+        }
         processUidCards(
           uid,
           blockedUidCache,
