@@ -1,4 +1,4 @@
-import type { UserEntry, UserLists } from '../../types';
+import type { S3SyncConfig, UserEntry, UserLists } from '../../types';
 import { fetchUserAccount } from '../../utils/server-api';
 import {
   addImportedRuleUids,
@@ -10,6 +10,15 @@ import {
   notifyUserEntryUpdated,
   refreshRules,
 } from './rules';
+import {
+  getSyncConfig,
+  getSyncStatus,
+  recordLocalConfigChange,
+  recordLocalUserListsChange,
+  setSyncConfig,
+  syncNow,
+  testSyncConnection,
+} from './sync';
 import { getUserLists, normalizeEntry, setUserLists } from './user-lists';
 
 const ADD_RULE_UIDS_MESSAGE_TYPE = 'ADD_RULE_UIDS';
@@ -35,7 +44,11 @@ export function registerMessageHandlers(): void {
       case 'GET_CONFIG':
         return storage.getItem<Record<string, boolean>>('local:config');
       case 'SET_CONFIG':
-        return storage.setItem('local:config', message.config);
+        return (async () => {
+          const config = (message.config ?? {}) as Record<string, boolean>;
+          await storage.setItem('local:config', config);
+          await recordLocalConfigChange(config);
+        })();
       case 'GET_USER_LISTS':
         return getUserLists();
       case 'SET_USER_ENTRY':
@@ -55,6 +68,7 @@ export function registerMessageHandlers(): void {
             [otherList]: lists[otherList].filter((item) => item.uid !== entry.uid),
           };
           await setUserLists(nextLists);
+          await recordLocalUserListsChange(nextLists);
           const isBlocked = await isUidBlocked(entry.uid);
           const blacklisted = nextLists.blacklist.some((item) => item.uid === entry.uid);
           const whitelisted = nextLists.whitelist.some((item) => item.uid === entry.uid);
@@ -72,6 +86,7 @@ export function registerMessageHandlers(): void {
               .filter((entry: UserEntry | null): entry is UserEntry => entry !== null),
           };
           await setUserLists(nextLists);
+          await recordLocalUserListsChange(nextLists);
           await notifyRulesUpdated();
           return nextLists;
         })();
@@ -102,6 +117,16 @@ export function registerMessageHandlers(): void {
         })();
       case 'REFRESH_RULES':
         return refreshRules();
+      case 'GET_SYNC_CONFIG':
+        return getSyncConfig();
+      case 'SET_SYNC_CONFIG':
+        return setSyncConfig(message.config as S3SyncConfig);
+      case 'GET_SYNC_STATUS':
+        return getSyncStatus();
+      case 'SYNC_NOW':
+        return syncNow();
+      case 'TEST_SYNC_CONNECTION':
+        return testSyncConnection(message.config as S3SyncConfig);
       default:
         return Promise.resolve(null);
     }

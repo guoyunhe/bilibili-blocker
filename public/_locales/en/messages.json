@@ -35,6 +35,60 @@
   "hideRecommendedSwipe": {
     "message": "Hide Recommended Swipe"
   },
+  "syncSectionTitle": {
+    "message": "Cloud Sync (S3 Compatible)"
+  },
+  "syncEnable": {
+    "message": "Enable Auto Sync"
+  },
+  "syncEndpoint": {
+    "message": "Endpoint"
+  },
+  "syncRegion": {
+    "message": "Region"
+  },
+  "syncBucket": {
+    "message": "Bucket"
+  },
+  "syncObjectKey": {
+    "message": "Object Key"
+  },
+  "syncInterval": {
+    "message": "Interval (m)"
+  },
+  "syncAccessKeyId": {
+    "message": "Access Key ID"
+  },
+  "syncSecretAccessKey": {
+    "message": "Secret Access Key"
+  },
+  "syncSave": {
+    "message": "Save"
+  },
+  "syncTest": {
+    "message": "Test"
+  },
+  "syncNow": {
+    "message": "Sync Now"
+  },
+  "syncSyncing": {
+    "message": "Syncing..."
+  },
+  "syncSaved": {
+    "message": "Sync settings saved"
+  },
+  "syncTestSuccess": {
+    "message": "Connection succeeded"
+  },
+  "syncSuccess": {
+    "message": "Sync completed"
+  },
+  "syncLastSynced": {
+    "message": "Last synced:"
+  },
+  "syncPermissionDenied": {
+    "message": "Host permission for this endpoint was denied"
+  },
   "uidPlaceholder": {
     "message": "UID"
   },

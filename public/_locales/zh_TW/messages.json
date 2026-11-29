@@ -35,6 +35,60 @@
   "hideRecommendedSwipe": {
     "message": "隱藏推薦輪播"
   },
+  "syncSectionTitle": {
+    "message": "雲端同步（S3 相容）"
+  },
+  "syncEnable": {
+    "message": "開啟自動同步"
+  },
+  "syncEndpoint": {
+    "message": "Endpoint"
+  },
+  "syncRegion": {
+    "message": "Region"
+  },
+  "syncBucket": {
+    "message": "Bucket"
+  },
+  "syncObjectKey": {
+    "message": "檔案路徑"
+  },
+  "syncInterval": {
+    "message": "間隔(分)"
+  },
+  "syncAccessKeyId": {
+    "message": "Access Key ID"
+  },
+  "syncSecretAccessKey": {
+    "message": "Secret Access Key"
+  },
+  "syncSave": {
+    "message": "儲存"
+  },
+  "syncTest": {
+    "message": "測試連線"
+  },
+  "syncNow": {
+    "message": "立即同步"
+  },
+  "syncSyncing": {
+    "message": "同步中..."
+  },
+  "syncSaved": {
+    "message": "同步設定已儲存"
+  },
+  "syncTestSuccess": {
+    "message": "連線成功"
+  },
+  "syncSuccess": {
+    "message": "同步完成"
+  },
+  "syncLastSynced": {
+    "message": "上次同步："
+  },
+  "syncPermissionDenied": {
+    "message": "未授予此 Endpoint 的網路存取權限"
+  },
   "uidPlaceholder": {
     "message": "UID"
   },
