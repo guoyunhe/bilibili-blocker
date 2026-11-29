@@ -35,6 +35,27 @@
   "hideRecommendedSwipe": {
     "message": "Hide Recommended Swipe"
   },
+  "enableHoverCard": {
+    "message": "Show Quick Action Popup on Hover"
+  },
+  "showHoverUserLevel": {
+    "message": "Show Uploader Level in Hover Popup (Extra Bilibili Request)"
+  },
+  "hoverRateFlag": {
+    "message": "Rate / Flag"
+  },
+  "hoverLevelLoading": {
+    "message": "Loading level..."
+  },
+  "hoverLevelUnavailable": {
+    "message": "Level unavailable"
+  },
+  "hoverNoCommunityData": {
+    "message": "No community ratings or flags"
+  },
+  "hoverBlocking": {
+    "message": "Blocking..."
+  },
   "uidPlaceholder": {
     "message": "UID"
   },

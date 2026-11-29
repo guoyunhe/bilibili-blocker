@@ -44,3 +44,186 @@
   font-size: 12px;
   white-space: nowrap;
 }
+
+.bilibili-blocker-hover-card {
+  position: fixed;
+  z-index: 2147483647;
+  width: 268px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+  border: 1px solid #e3e5e7;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #18191c;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  font-size: 12px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.bilibili-blocker-hover-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bilibili-blocker-hover-card__identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.bilibili-blocker-hover-card__name {
+  display: block;
+  color: #18191c;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bilibili-blocker-hover-card__name:hover {
+  color: #fb7299;
+}
+
+.bilibili-blocker-hover-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.bilibili-blocker-hover-card__uid {
+  color: #9499a0;
+  font-size: 11px;
+}
+
+.bilibili-blocker-hover-card__level {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  background: #f1f2f3;
+  color: #61666d;
+}
+
+.bilibili-blocker-hover-card__level[data-level='0'],
+.bilibili-blocker-hover-card__level[data-level='1'] {
+  background: #eceef0;
+  color: #757575;
+}
+
+.bilibili-blocker-hover-card__level[data-level='2'] {
+  background: #e6f4ea;
+  color: #2e9b5c;
+}
+
+.bilibili-blocker-hover-card__level[data-level='3'] {
+  background: #e5f3fb;
+  color: #2b9ad6;
+}
+
+.bilibili-blocker-hover-card__level[data-level='4'] {
+  background: #fff1e5;
+  color: #e67e22;
+}
+
+.bilibili-blocker-hover-card__level[data-level='5'] {
+  background: #ffece8;
+  color: #e64a19;
+}
+
+.bilibili-blocker-hover-card__level[data-level='6'] {
+  background: #ffe6eb;
+  color: #e52d27;
+}
+
+.bilibili-blocker-hover-card__community {
+  margin-bottom: 10px;
+  padding: 8px 0;
+  border-top: 1px solid #f1f2f3;
+  border-bottom: 1px solid #f1f2f3;
+}
+
+.bilibili-blocker-hover-card__hint {
+  color: #9499a0;
+  font-size: 12px;
+}
+
+.bilibili-blocker-hover-card__rating {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bilibili-blocker-hover-card__flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.bilibili-blocker-hover-card__flag {
+  border-radius: 3px;
+  padding: 1px 5px;
+  background: #f1f2f3;
+  color: #61666d;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.bilibili-blocker-hover-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bilibili-blocker-hover-card__btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.bilibili-blocker-hover-card__btn--block {
+  border: none;
+  background: #fb7299;
+  color: #ffffff;
+}
+
+.bilibili-blocker-hover-card__btn--block:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.bilibili-blocker-hover-card__btn--block:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bilibili-blocker-hover-card__btn--rate {
+  border: 1px solid #e3e5e7;
+  background: #f6f7f8;
+  color: #18191c;
+}
+
+.bilibili-blocker-hover-card__btn--rate:hover {
+  border-color: #fb7299;
+  color: #fb7299;
+}

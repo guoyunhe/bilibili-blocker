@@ -237,3 +237,16 @@
   color: var(--popup-subtle);
   padding: 20px 0;
 }
+
+.rule-item--nested {
+  padding-left: 24px;
+}
+
+.rule-label--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rule-label--disabled .toggle {
+  cursor: not-allowed;
+}

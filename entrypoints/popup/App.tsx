@@ -14,6 +14,14 @@ interface Config {
 
 type Tab = 'rules' | 'blacklist' | 'whitelist' | 'settings';
 
+const UI_SETTING_KEYS = new Set([
+  'hideFloorCard',
+  'hideLiveCard',
+  'hideRecommendedSwipe',
+  'enableHoverCard',
+  'showHoverUserLevel',
+]);
+
 function App() {
   const [sources, setSources] = useState<RuleSource[]>([]);
   const [config, setConfig] = useState<Config>({});
@@ -82,9 +90,9 @@ function App() {
       const newConfig = { ...config, [name]: enabled };
       setConfig(newConfig);
       await browser.runtime.sendMessage({ type: 'SET_CONFIG', config: newConfig });
-      // Notify all tabs to refresh rules
+      // Notify all tabs to refresh rules or settings
       const tabs = await browser.tabs.query({ url: '*://*.bilibili.com/*' });
-      if (name === 'hideFloorCard' || name === 'hideLiveCard' || name === 'hideRecommendedSwipe') {
+      if (UI_SETTING_KEYS.has(name)) {
         for (const tab of tabs) {
           if (tab.id) {
             browser.tabs.sendMessage(tab.id, {
@@ -92,6 +100,8 @@ function App() {
               hideFloorCard: newConfig.hideFloorCard ?? false,
               hideLiveCard: newConfig.hideLiveCard ?? false,
               hideRecommendedSwipe: newConfig.hideRecommendedSwipe ?? false,
+              enableHoverCard: newConfig.enableHoverCard ?? false,
+              showHoverUserLevel: newConfig.showHoverUserLevel ?? false,
             });
           }
         }

@@ -35,6 +35,27 @@
   "hideRecommendedSwipe": {
     "message": "隱藏推薦輪播"
   },
+  "enableHoverCard": {
+    "message": "懸停 UP 主顯示快捷彈窗"
+  },
+  "showHoverUserLevel": {
+    "message": "懸停彈窗顯示 UP 主等級（額外請求 B 站）"
+  },
+  "hoverRateFlag": {
+    "message": "評分/打標"
+  },
+  "hoverLevelLoading": {
+    "message": "等級載入中..."
+  },
+  "hoverLevelUnavailable": {
+    "message": "等級未知"
+  },
+  "hoverNoCommunityData": {
+    "message": "暫無社群評分與標記"
+  },
+  "hoverBlocking": {
+    "message": "封鎖中..."
+  },
   "uidPlaceholder": {
     "message": "UID"
   },
