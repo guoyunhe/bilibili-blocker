@@ -35,8 +35,12 @@ function isUserFlag(value: unknown): value is UserFlag {
   );
 }
 
-export async function fetchFlagDefinitions(): Promise<FlagDefinition[]> {
-  const response = await fetch(FLAG_DEFINITIONS_API_URL);
+function authHeaders(token: string | null | undefined): Record<string, string> {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export async function fetchFlagDefinitions(token?: string | null): Promise<FlagDefinition[]> {
+  const response = await fetch(FLAG_DEFINITIONS_API_URL, { headers: authHeaders(token) });
   if (!response.ok) {
     throw new Error(`Failed to fetch flag definitions: ${response.status}`);
   }
@@ -45,12 +49,17 @@ export async function fetchFlagDefinitions(): Promise<FlagDefinition[]> {
   return parseFlagDefinitionsResponse(result);
 }
 
-export async function fetchUserAccount(uid: string): Promise<UserAccountData> {
+export async function fetchUserAccount(
+  uid: string,
+  token?: string | null,
+): Promise<UserAccountData> {
   if (!/^\d+$/.test(uid)) {
     throw new Error(`Invalid account UID: ${uid}`);
   }
 
-  const response = await fetch(`${SERVER_API_URL}/accounts/${uid}`);
+  const response = await fetch(`${SERVER_API_URL}/accounts/${uid}`, {
+    headers: authHeaders(token),
+  });
   if (response.status === 404) return { rating: null, ratingCount: 0, flags: [] };
   if (!response.ok) {
     throw new Error(`Failed to fetch account data for ${uid}: ${response.status}`);

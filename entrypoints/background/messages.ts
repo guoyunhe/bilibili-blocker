@@ -1,5 +1,7 @@
 import type { UserEntry, UserLists } from '../../types';
+import { isValidAuthToken } from '../../utils/auth';
 import { fetchUserAccount } from '../../utils/server-api';
+import { getAuthToken, setAuthToken } from './auth';
 import {
   addImportedRuleUids,
   getBlockedStatuses,
@@ -31,7 +33,16 @@ export function registerMessageHandlers(): void {
         return getBlockedStatuses(uids);
       }
       case 'GET_ACCOUNT_DATA':
-        return fetchUserAccount(message.uid ?? '');
+        return (async () => fetchUserAccount(message.uid ?? '', await getAuthToken()))();
+      case 'SYNC_AUTH_TOKEN':
+        return (async () => {
+          const token: unknown = message.token;
+          if (token !== null && !isValidAuthToken(token)) {
+            throw new Error('Invalid authentication token');
+          }
+          await setAuthToken(token);
+          return { token };
+        })();
       case 'GET_CONFIG':
         return storage.getItem<Record<string, boolean>>('local:config');
       case 'SET_CONFIG':

@@ -63,4 +63,28 @@ describe('fetchUserAccount', () => {
       flags: [],
     });
   });
+
+  it('sends the authentication token when provided', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 404 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await fetchUserAccount('123', 'oat_abc.def');
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://bilibili-blocker.guoyunhe.me/api/accounts/123',
+      { headers: { Authorization: 'Bearer oat_abc.def' } },
+    );
+  });
+
+  it('omits the authorization header without a token', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 404 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await fetchUserAccount('123');
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://bilibili-blocker.guoyunhe.me/api/accounts/123',
+      { headers: {} },
+    );
+  });
 });
