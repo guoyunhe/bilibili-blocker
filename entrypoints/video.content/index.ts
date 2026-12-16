@@ -1,10 +1,15 @@
 import { browser } from 'wxt/browser';
 
+import { createFlagElements } from '../../utils/flag-list';
+import { createRatingElement } from '../../utils/rating';
+import type { UserAccountData } from '../../utils/server-api';
 import { getUidFromUrl } from '../../utils/uid';
 
 import videoStyle from './style.css?raw';
 
 const VIDEO_STYLE_ID = 'bilibili-blocker-video-style';
+const UP_RATING_ID = 'bilibili-blocker-up-rating';
+const UP_FLAGS_ID = 'bilibili-blocker-up-flags';
 
 function injectVideoStyle() {
   if (document.getElementById(VIDEO_STYLE_ID)) return;
@@ -23,12 +28,57 @@ function getPublisherUid(): string | null {
   return getUidFromUrl(publisher.href);
 }
 
+function ensureContainer<K extends 'div' | 'span'>(
+  id: string,
+  tagName: K,
+  parent: Element,
+): HTMLElementTagNameMap[K] {
+  let container = document.getElementById(id) as HTMLElementTagNameMap[K] | null;
+  if (!container) {
+    container = document.createElement(tagName);
+    container.id = id;
+  }
+  if (container.parentElement !== parent) parent.append(container);
+  return container;
+}
+
+function setPlaceholder(container: HTMLElement, state: string, text: string) {
+  if (container.dataset.state === state) return;
+  container.dataset.state = state;
+  container.replaceChildren(text);
+  container.hidden = false;
+}
+
+function renderRating(container: HTMLElement, uid: string, data: UserAccountData) {
+  if (container.dataset.state === 'ready') return;
+  container.dataset.state = 'ready';
+  container.replaceChildren();
+  if (data.rating === null) {
+    container.hidden = true;
+    return;
+  }
+
+  container.append(createRatingElement(data.rating, data.ratingCount, uid));
+  container.hidden = false;
+}
+
+function renderFlags(container: HTMLElement, uid: string, data: UserAccountData) {
+  if (container.dataset.state === 'ready') return;
+  container.dataset.state = 'ready';
+  const flagElements = createFlagElements(data.flags, uid, 'bilibili-blocker-up-flag');
+  container.replaceChildren(...flagElements);
+  container.hidden = flagElements.length === 0;
+}
+
 export default defineContentScript({
   matches: ['*://www.bilibili.com/video/*'],
   async main() {
     injectVideoStyle();
     let redirecting = false;
     let checkedUid: string | null = null;
+    const accountDataCache = new Map<string, UserAccountData>();
+    const pendingAccountUids = new Set<string>();
+    let failedAccountUid: string | null = null;
 
     async function checkPublisher() {
       if (redirecting) return;
@@ -55,9 +105,68 @@ export default defineContentScript({
       }
     }
 
-    void checkPublisher();
+    async function loadAccountData(uid: string) {
+      pendingAccountUids.add(uid);
+      try {
+        const data = (await browser.runtime.sendMessage({
+          type: 'GET_ACCOUNT_DATA',
+          uid,
+        })) as UserAccountData;
+        accountDataCache.set(uid, data);
+      } catch (err) {
+        failedAccountUid = uid;
+        console.error(`Failed to load account data for ${uid}:`, err);
+      } finally {
+        pendingAccountUids.delete(uid);
+      }
+      syncAccountData();
+    }
 
-    const observer = new MutationObserver(() => void checkPublisher());
+    function syncAccountData() {
+      const uid = getPublisherUid();
+      if (!uid) return;
+
+      const detailsTop = document.querySelector('.up-detail-top');
+      const upDetail = document.querySelector('.up-detail');
+      if (!detailsTop || !upDetail) return;
+
+      if (failedAccountUid !== uid) failedAccountUid = null;
+
+      const ratingContainer = ensureContainer(UP_RATING_ID, 'span', detailsTop);
+      const flagsContainer = ensureContainer(UP_FLAGS_ID, 'div', upDetail);
+      for (const container of [ratingContainer, flagsContainer]) {
+        if (container.dataset.uid !== uid) {
+          container.dataset.uid = uid;
+          delete container.dataset.state;
+        }
+      }
+
+      const data = accountDataCache.get(uid);
+      if (data) {
+        renderRating(ratingContainer, uid, data);
+        renderFlags(flagsContainer, uid, data);
+        return;
+      }
+
+      if (failedAccountUid === uid) {
+        setPlaceholder(ratingContainer, 'error', '评分加载失败');
+        setPlaceholder(flagsContainer, 'error', '标记加载失败');
+        return;
+      }
+
+      setPlaceholder(ratingContainer, 'loading', '评分加载中…');
+      setPlaceholder(flagsContainer, 'loading', '标记加载中…');
+      if (!pendingAccountUids.has(uid)) void loadAccountData(uid);
+    }
+
+    function handleMutations() {
+      void checkPublisher();
+      syncAccountData();
+    }
+
+    handleMutations();
+
+    const observer = new MutationObserver(handleMutations);
     observer.observe(document.documentElement, {
       childList: true,
       subtree: true,

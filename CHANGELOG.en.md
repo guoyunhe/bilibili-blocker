@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.12.0 - 2026-12-16
+
+### Added
+
+- Show community ratings and flags in the video page uploader info panel, with rating and flag links opening account details.
+- Sync your sign-in state from the Bilibili Blocker website to the extension when signed in.
+
+### Improved
+
+- Unify rating and flag rendering and account links across the extension.
+- Show rule descriptions on hover in the popup rule list.
+
 ## 0.11.0 - 2026-11-08
 
 ### Added

@@ -8,10 +8,6 @@
   align-items: center;
 }
 
-.bilibili-blocker-video-user-row a:first-child {
-  flex: 1 1 100%;
-}
-
 .bilibili-blocker-video-account-data {
   display: contents;
   flex: 1 1 0;
@@ -39,7 +35,8 @@
   white-space: nowrap;
 }
 
-.bilibili-blocker-video-account-data > .bilibili-blocker-video-account-rating {
+.bilibili-blocker-video-account-rating {
+  flex: 0 0 max-content;
   margin-left: 6px;
   font-size: 12px;
   white-space: nowrap;

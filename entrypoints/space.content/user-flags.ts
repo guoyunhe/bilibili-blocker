@@ -1,7 +1,8 @@
 import { browser } from 'wxt/browser';
 
-import { formatRating } from '../../utils/rating';
-import type { UserAccountData } from '../../utils/server-api';
+import { createFlagElements } from '../../utils/flag-list';
+import { createRatingElement } from '../../utils/rating';
+import { getAccountUrl, type UserAccountData } from '../../utils/server-api';
 
 import userFlagsStyle from './user-flags.css?raw';
 
@@ -34,7 +35,7 @@ export async function setupUserFlags(uid: string, detailsTop: Element) {
     flaggingLink.target = '_blank';
     flaggingLink.rel = 'noreferrer';
   }
-  flaggingLink.href = `https://bilibili-blocker.guoyunhe.me/accounts/${uid}`;
+  flaggingLink.href = getAccountUrl(uid);
   if (flaggingLink.parentElement !== detailsTop) detailsTop.append(flaggingLink);
 
   if (flagsContainer.dataset.uid === uid) return;
@@ -52,30 +53,9 @@ export async function setupUserFlags(uid: string, detailsTop: Element) {
 
     flagsContainer.replaceChildren();
     if (rating !== null) {
-      const ratingElement = document.createElement('span');
-      const formattedRating = formatRating(rating);
-      const star = document.createElement('span');
-      star.textContent = '★';
-      star.style.color = formattedRating.color;
-      star.setAttribute('aria-hidden', 'true');
-      const value = document.createElement('span');
-      value.textContent = formattedRating.value;
-      value.style.color = formattedRating.color;
-      ratingElement.setAttribute(
-        'aria-label',
-        `评分 ${formattedRating.value}，${result.ratingCount} 个评分`,
-      );
-      ratingElement.append(star, ' ', value, ` (${result.ratingCount})`);
-      flagsContainer.append(ratingElement);
+      flagsContainer.append(createRatingElement(rating, result.ratingCount, uid));
     }
-    for (const flag of flags.filter((item) => item.status === 'approved' || item.score > 0)) {
-      const flagElement = document.createElement('span');
-      flagElement.className = 'bilibili-blocker-user-flag';
-      flagElement.dataset.approved = String(flag.status === 'approved');
-      flagElement.title = flag.description;
-      flagElement.textContent = `${flag.name} (${flag.score})`;
-      flagsContainer.append(flagElement);
-    }
+    flagsContainer.append(...createFlagElements(flags, uid, 'bilibili-blocker-user-flag'));
     flagsContainer.hidden = flagsContainer.childElementCount === 0;
   } catch (err) {
     if (flagsContainer.dataset.uid !== uid) return;

@@ -1,7 +1,8 @@
 import { browser } from 'wxt/browser';
 
-import { formatRating } from '../../utils/rating';
-import { SERVER_URL, type UserAccountData } from '../../utils/server-api';
+import { createFlagElements } from '../../utils/flag-list';
+import { createRatingElement } from '../../utils/rating';
+import type { UserAccountData } from '../../utils/server-api';
 import { getUidFromUrl } from '../../utils/uid';
 
 import contentStyle from './style.css?raw';
@@ -52,6 +53,14 @@ function isBlockedStatusMap(value: unknown): value is Record<string, boolean> {
 }
 
 function removeUserFlags(link: Element) {
+  const smallCard = link.closest('.video-page-card-small');
+  if (smallCard) {
+    smallCard
+      .querySelectorAll(`.${USER_RATING_CLASS}, .${USER_FLAGS_ROW_CLASS}, .${USER_FLAGS_CLASS}`)
+      .forEach((element) => element.remove());
+    return;
+  }
+
   const next = link.nextElementSibling;
   if (next?.classList.contains(USER_FLAGS_CLASS)) next.remove();
   const parent = link.parentElement;
@@ -61,55 +70,75 @@ function removeUserFlags(link: Element) {
 }
 
 function renderUserFlags(link: Element, uid: string, account: UserAccountData) {
-  const existing = link.nextElementSibling;
-  if (
-    existing?.classList.contains(USER_FLAGS_CLASS) &&
-    existing instanceof HTMLElement &&
-    existing.dataset.uid === uid
-  ) {
+  const flagElements = createFlagElements(account.flags, uid, USER_FLAG_CLASS);
+  const hasRating = account.rating !== null;
+  const hasFlags = flagElements.length > 0;
+  if (!hasRating && !hasFlags) {
+    removeUserFlags(link);
     return;
   }
-  removeUserFlags(link);
-  const visibleFlags = account.flags.filter((flag) => flag.status === 'approved' || flag.score > 0);
-  if (account.rating === null && visibleFlags.length === 0) return;
 
-  const container = document.createElement('a');
+  const smallCard = link.closest('.video-page-card-small');
+  if (smallCard) {
+    const existingRating = smallCard.querySelector<HTMLElement>(`.${USER_RATING_CLASS}`);
+    const existingFlags = smallCard.querySelector<HTMLElement>(`.${USER_FLAGS_ROW_CLASS}`);
+    if (
+      (hasRating ? existingRating?.dataset.uid === uid : !existingRating) &&
+      (hasFlags ? existingFlags?.dataset.uid === uid : !existingFlags)
+    ) {
+      return;
+    }
+
+    removeUserFlags(link);
+    const upname = smallCard.querySelector('.upname');
+    const info = smallCard.querySelector('.info');
+    if (hasRating && account.rating !== null) {
+      const target = upname ?? info;
+      if (target) {
+        const ratingElement = createRatingElement(
+          account.rating,
+          account.ratingCount,
+          uid,
+          USER_RATING_CLASS,
+        );
+        ratingElement.dataset.uid = uid;
+        target.append(ratingElement);
+      }
+    }
+    if (hasFlags) {
+      const target = info ?? upname;
+      if (target) {
+        const flagsRow = document.createElement('span');
+        flagsRow.className = USER_FLAGS_ROW_CLASS;
+        flagsRow.dataset.uid = uid;
+        flagsRow.append(...flagElements);
+        target.append(flagsRow);
+      }
+    }
+    return;
+  }
+
+  const next = link.nextElementSibling;
+  const existing =
+    next instanceof HTMLElement && next.classList.contains(USER_FLAGS_CLASS) ? next : null;
+  if (existing?.dataset.uid === uid) return;
+  removeUserFlags(link);
+
+  const container = document.createElement('span');
   container.className = USER_FLAGS_CLASS;
   container.dataset.uid = uid;
-  container.href = `${SERVER_URL}/accounts/${uid}`;
-  container.target = '_blank';
-  container.rel = 'noreferrer';
-  link.parentElement?.classList.add(USER_ROW_CLASS);
-  if (account.rating !== null) {
-    const rating = document.createElement('span');
-    rating.className = USER_RATING_CLASS;
-    const formattedRating = formatRating(account.rating);
-    const star = document.createElement('span');
-    star.textContent = '★';
-    star.style.color = formattedRating.color;
-    star.setAttribute('aria-hidden', 'true');
-    const value = document.createElement('span');
-    value.textContent = formattedRating.value;
-    value.style.color = formattedRating.color;
-    rating.setAttribute(
-      'aria-label',
-      `评分 ${formattedRating.value}，${account.ratingCount} 个评分`,
+  if (hasRating && account.rating !== null) {
+    container.append(
+      createRatingElement(account.rating, account.ratingCount, uid, USER_RATING_CLASS),
     );
-    rating.append(star, ' ', value, ` (${account.ratingCount})`);
-    container.append(rating);
   }
-  if (visibleFlags.length > 0) {
+  if (hasFlags) {
     const flagsRow = document.createElement('span');
     flagsRow.className = USER_FLAGS_ROW_CLASS;
-    for (const flag of visibleFlags) {
-      const flagElement = document.createElement('span');
-      flagElement.className = USER_FLAG_CLASS;
-      flagElement.title = flag.description;
-      flagElement.textContent = `${flag.name} (${flag.score})`;
-      flagsRow.append(flagElement);
-    }
+    flagsRow.append(...flagElements);
     container.append(flagsRow);
   }
+  link.parentElement?.classList.add(USER_ROW_CLASS);
   link.insertAdjacentElement('afterend', container);
 }
 
