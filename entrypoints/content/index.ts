@@ -17,6 +17,11 @@ const USER_RATING_CLASS = 'bilibili-blocker-video-account-rating';
 const VIDEO_CARD_SELECTOR =
   '.feed-card, .bili-feed-card, .video-page-card-small, .video-page-operator-card-small, .bili-video-card, .video-list-item, .col_3.col_xs_1_5.col_md_2.col_xl_1_7.mb_x40';
 
+interface BlockedCacheEntry {
+  username: string;
+  blocked: boolean;
+}
+
 function injectHideStyle() {
   if (!document.getElementById(HIDE_STYLE_ID)) {
     const style = document.createElement('style');
@@ -26,11 +31,36 @@ function injectHideStyle() {
   }
 }
 
+const USERNAME_SELECTOR = '.bili-video-card__info--author, .upname, .up-name';
+
 function getUidFromLink(link: Element): string | null {
   const href = link.getAttribute('href');
   if (!href) return null;
 
   return getUidFromUrl(href, document.baseURI);
+}
+
+function getUsernameFromLink(link: Element): string {
+  const author = link.matches(USERNAME_SELECTOR) ? link : link.querySelector(USERNAME_SELECTOR);
+  return (author?.textContent ?? link.textContent ?? '').trim();
+}
+
+function getCachedBlockedStatus(
+  cache: Map<string, BlockedCacheEntry>,
+  uid: string,
+  username: string,
+): boolean | undefined {
+  const entry = cache.get(uid);
+  if (!entry) return undefined;
+  if (entry.username !== username) {
+    cache.delete(uid);
+    return undefined;
+  }
+  return entry.blocked;
+}
+
+function getPendingCheckKey(uid: string, username: string): string {
+  return `${uid}\0${username}`;
 }
 
 function getVideoCard(link: Element): Element | null {
@@ -144,21 +174,34 @@ function renderUserFlags(link: Element, uid: string, account: UserAccountData) {
 
 function processVideoCard(
   card: Element,
-  blockedUidCache: Map<string, boolean>,
-  requestBlockedStatus: (uid: string) => void,
+  blockedUidCache: Map<string, BlockedCacheEntry>,
+  requestBlockedStatus: (uid: string, username: string) => void,
   userAccountDataCache: Map<string, UserAccountData>,
   requestUserAccountData: (uid: string) => void,
 ) {
   const links = [...card.querySelectorAll('a[href*="space.bilibili.com"]')];
   const uidLinks: Array<{ link: Element; uid: string }> = [];
-  let shouldHide = false;
+  const usernames = new Map<string, string>();
   for (const link of links) {
     const uid = getUidFromLink(link);
     if (!uid) continue;
 
     uidLinks.push({ link, uid });
-    if (!blockedUidCache.has(uid)) requestBlockedStatus(uid);
-    if (blockedUidCache.get(uid) || link.textContent?.includes('账号已注销')) {
+    const username = getUsernameFromLink(link);
+    if (username && !usernames.has(uid)) usernames.set(uid, username);
+  }
+
+  const statuses = new Map<string, boolean | undefined>();
+  let shouldHide = false;
+  for (const { link, uid } of uidLinks) {
+    const username = usernames.get(uid) ?? '';
+    let status = getCachedBlockedStatus(blockedUidCache, uid, username);
+    if (status === undefined) {
+      requestBlockedStatus(uid, username);
+      status = undefined;
+    }
+    statuses.set(uid, status);
+    if (status || link.textContent?.includes('账号已注销')) {
       shouldHide = true;
     }
   }
@@ -166,7 +209,7 @@ function processVideoCard(
   for (const { link, uid } of uidLinks) {
     if (shouldHide) {
       removeUserFlags(link);
-    } else if (blockedUidCache.get(uid) === false) {
+    } else if (statuses.get(uid) === false) {
       const accountData = userAccountDataCache.get(uid);
       if (accountData) renderUserFlags(link, uid, accountData);
       else requestUserAccountData(uid);
@@ -176,8 +219,8 @@ function processVideoCard(
 
 function processUidCards(
   uid: string,
-  blockedUidCache: Map<string, boolean>,
-  requestBlockedStatus: (uid: string) => void,
+  blockedUidCache: Map<string, BlockedCacheEntry>,
+  requestBlockedStatus: (uid: string, username: string) => void,
   userAccountDataCache: Map<string, UserAccountData>,
   requestUserAccountData: (uid: string) => void,
 ) {
@@ -202,8 +245,8 @@ function processUidCards(
 }
 
 function processVideoCards(
-  blockedUidCache: Map<string, boolean>,
-  requestBlockedStatus: (uid: string) => void,
+  blockedUidCache: Map<string, BlockedCacheEntry>,
+  requestBlockedStatus: (uid: string, username: string) => void,
   userAccountDataCache: Map<string, UserAccountData>,
   requestUserAccountData: (uid: string) => void,
 ) {
@@ -251,7 +294,7 @@ export default defineContentScript({
   matches: ['*://*.bilibili.com/*'],
   async main() {
     console.log('Bilibili Blocker content script loaded');
-    const blockedUidCache = new Map<string, boolean>();
+    const blockedUidCache = new Map<string, BlockedCacheEntry>();
     const pendingChecks = new Map<string, Promise<void>>();
     const userAccountDataCache = new Map<string, UserAccountData>();
     const pendingAccountData = new Map<string, Promise<void>>();
@@ -259,20 +302,25 @@ export default defineContentScript({
     const uidVersions = new Map<string, number>();
     injectHideStyle();
 
-    function requestBlockedStatus(uid: string) {
-      if (pendingChecks.has(uid) || blockedUidCache.has(uid)) return;
+    function requestBlockedStatus(uid: string, username: string) {
+      const key = getPendingCheckKey(uid, username);
+      if (
+        pendingChecks.has(key) ||
+        getCachedBlockedStatus(blockedUidCache, uid, username) !== undefined
+      )
+        return;
 
       const version = rulesVersion;
       const uidVersion = uidVersions.get(uid) ?? 0;
       const request = browser.runtime
-        .sendMessage({ type: 'IS_BLOCKED', uid })
+        .sendMessage({ type: 'IS_BLOCKED', uid, username })
         .then((isBlocked: unknown) => {
           if (typeof isBlocked !== 'boolean') {
             throw new Error(`Invalid blocked status response for ${uid}`);
           }
           if (version !== rulesVersion || uidVersion !== (uidVersions.get(uid) ?? 0)) return;
 
-          blockedUidCache.set(uid, isBlocked);
+          blockedUidCache.set(uid, { username, blocked: isBlocked });
           processUidCards(
             uid,
             blockedUidCache,
@@ -285,9 +333,9 @@ export default defineContentScript({
           console.error(`Failed to check blocked status for ${uid}:`, err);
         })
         .finally(() => {
-          if (pendingChecks.get(uid) === request) pendingChecks.delete(uid);
+          if (pendingChecks.get(key) === request) pendingChecks.delete(key);
         });
-      pendingChecks.set(uid, request);
+      pendingChecks.set(key, request);
     }
 
     function requestUserAccountData(uid: string) {
@@ -316,15 +364,18 @@ export default defineContentScript({
 
     async function refreshVisibleBlockedStatuses() {
       const version = rulesVersion;
-      const visibleUids = new Set<string>();
+      const visibleAccounts = new Map<string, string>();
       for (const link of document.querySelectorAll('a[href*="space.bilibili.com"]')) {
         const uid = getUidFromLink(link);
-        if (uid && getVideoCard(link)) visibleUids.add(uid);
+        if (!uid || !getVideoCard(link)) continue;
+        if (!visibleAccounts.has(uid)) visibleAccounts.set(uid, '');
+        const username = getUsernameFromLink(link);
+        if (username && !visibleAccounts.get(uid)) visibleAccounts.set(uid, username);
       }
       const uidVersionsAtRequest = new Map(
-        [...visibleUids].map((uid) => [uid, uidVersions.get(uid) ?? 0]),
+        [...visibleAccounts.keys()].map((uid) => [uid, uidVersions.get(uid) ?? 0]),
       );
-      if (visibleUids.size === 0) {
+      if (visibleAccounts.size === 0) {
         processVideoCards(
           blockedUidCache,
           requestBlockedStatus,
@@ -337,7 +388,7 @@ export default defineContentScript({
       try {
         const statuses: unknown = await browser.runtime.sendMessage({
           type: 'GET_BLOCKED_STATUSES',
-          uids: [...visibleUids],
+          accounts: [...visibleAccounts].map(([uid, username]) => ({ uid, username })),
         });
         if (!isBlockedStatusMap(statuses)) {
           throw new Error('Invalid blocked status response');
@@ -345,20 +396,20 @@ export default defineContentScript({
         if (version !== rulesVersion) return;
 
         const validatedStatuses = new Map<string, boolean>();
-        for (const uid of visibleUids) {
+        for (const uid of visibleAccounts.keys()) {
           const status = statuses[uid];
           if (typeof status !== 'boolean') {
             throw new Error(`Invalid blocked status response for ${uid}`);
           }
           validatedStatuses.set(uid, status);
         }
-        for (const uid of visibleUids) {
+        for (const [uid, username] of visibleAccounts) {
           const status = validatedStatuses.get(uid);
           if (
             status !== undefined &&
             (uidVersions.get(uid) ?? 0) === uidVersionsAtRequest.get(uid)
           ) {
-            blockedUidCache.set(uid, status);
+            blockedUidCache.set(uid, { username, blocked: status });
           }
         }
         processVideoCards(
@@ -420,8 +471,14 @@ export default defineContentScript({
       ) {
         const uid = message.uid;
         uidVersions.set(uid, (uidVersions.get(uid) ?? 0) + 1);
-        pendingChecks.delete(uid);
-        blockedUidCache.set(uid, message.isBlocked);
+        for (const key of pendingChecks.keys()) {
+          if (key.startsWith(`${uid}\0`)) pendingChecks.delete(key);
+        }
+        const existing = blockedUidCache.get(uid);
+        blockedUidCache.set(uid, {
+          username: existing?.username ?? '',
+          blocked: message.isBlocked,
+        });
         processUidCards(
           uid,
           blockedUidCache,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 - 2026-12-24
+
+### Added
+
+- Automatically block accounts whose usernames start with `iOS游客_` or `bili_` on video cards, video pages, and profile pages, except whitelisted accounts.
+
 ## 0.12.0 - 2026-12-16
 
 ### Added

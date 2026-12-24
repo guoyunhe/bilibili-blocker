@@ -19,13 +19,20 @@ function injectVideoStyle() {
   (document.head ?? document.documentElement).appendChild(style);
 }
 
-function getPublisherUid(): string | null {
+function getPublisher(): { uid: string; username: string } | null {
   const publisher = document.querySelector<HTMLAnchorElement>(
     '.up-panel-container a.up-name, .up-panel-container a.staff-name',
   );
   if (!publisher?.href) return null;
 
-  return getUidFromUrl(publisher.href);
+  const uid = getUidFromUrl(publisher.href);
+  if (!uid) return null;
+
+  return { uid, username: publisher.textContent?.trim() ?? '' };
+}
+
+function getPublisherUid(): string | null {
+  return getPublisher()?.uid ?? null;
 }
 
 function ensureContainer<K extends 'div' | 'span'>(
@@ -75,33 +82,37 @@ export default defineContentScript({
   async main() {
     injectVideoStyle();
     let redirecting = false;
-    let checkedUid: string | null = null;
+    let checkedPublisher: string | null = null;
     const accountDataCache = new Map<string, UserAccountData>();
     const pendingAccountUids = new Set<string>();
     let failedAccountUid: string | null = null;
 
     async function checkPublisher() {
       if (redirecting) return;
-      const uid = getPublisherUid();
-      if (!uid) {
-        checkedUid = null;
+      const publisher = getPublisher();
+      if (!publisher) {
+        checkedPublisher = null;
         return;
       }
-      if (checkedUid === uid) return;
-      checkedUid = uid;
+      const { uid, username } = publisher;
+      const key = `${uid}\0${username}`;
+      if (checkedPublisher === key) return;
+      checkedPublisher = key;
 
       try {
         const isBlocked = await browser.runtime.sendMessage({
           type: 'IS_BLOCKED',
           uid,
+          username,
         });
-        if (!isBlocked || getPublisherUid() !== uid || redirecting) return;
+        const current = getPublisher();
+        if (!isBlocked || current?.uid !== uid || redirecting) return;
 
         redirecting = true;
         location.replace('https://www.bilibili.com/');
       } catch (err) {
         console.error(`Failed to check blocked status for ${uid}:`, err);
-        if (checkedUid === uid) checkedUid = null;
+        if (checkedPublisher === key) checkedPublisher = null;
       }
     }
 
@@ -176,7 +187,7 @@ export default defineContentScript({
 
     browser.runtime.onMessage.addListener((message) => {
       if (message.type !== 'RULES_UPDATED') return;
-      checkedUid = null;
+      checkedPublisher = null;
       void checkPublisher();
     });
   },

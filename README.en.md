@@ -31,6 +31,7 @@ Block low-quality or unwanted content by account UID, with subscribed rules and 
 - **Subscribed community rules**: Enable the rule categories you need and refresh the rule lists with one click.
 - **Custom blacklist**: Block unwanted accounts directly from their profile pages, including accounts not covered by subscribed rules.
 - **Custom whitelist**: Allow accounts matched by subscribed rules; whitelist entries take priority over subscribed rules.
+- **Automatic default-username blocking**: Automatically block accounts whose usernames start with `iOS游客_` or `bili_`, except whitelisted accounts.
 - **Community ratings and flags**: View color-coded five-star ratings, rating counts, and flags on profile pages, video pages, and unblocked video cards, with links to account details.
 - **Local management**: Blacklists and whitelists are stored only in the browser and do not modify Bilibili's official block list.
 - **Dynamic content support**: Automatically process content loaded after the initial page load.

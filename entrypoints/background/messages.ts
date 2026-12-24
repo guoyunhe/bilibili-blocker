@@ -4,6 +4,7 @@ import { fetchUserAccount } from '../../utils/server-api';
 import { getAuthToken, setAuthToken } from './auth';
 import {
   addImportedRuleUids,
+  type BlockedStatusQuery,
   getBlockedStatuses,
   getActiveRulesAfterImport,
   getRuleSources,
@@ -16,21 +17,31 @@ import { getUserLists, normalizeEntry, setUserLists } from './user-lists';
 
 const ADD_RULE_UIDS_MESSAGE_TYPE = 'ADD_RULE_UIDS';
 
+function isBlockedStatusQuery(value: unknown): value is BlockedStatusQuery {
+  if (typeof value !== 'object' || value === null) return false;
+  const query = value as { uid?: unknown; username?: unknown };
+  return (
+    typeof query.uid === 'string' &&
+    /^\d+$/.test(query.uid) &&
+    (query.username === undefined || typeof query.username === 'string')
+  );
+}
+
 export function registerMessageHandlers(): void {
   browser.runtime.onMessage.addListener((message, _sender) => {
     console.log('Received message:', message);
     switch (message.type) {
       case 'IS_BLOCKED':
-        return isUidBlocked(message.uid ?? '');
+        return isUidBlocked(
+          typeof message.uid === 'string' ? message.uid : '',
+          typeof message.username === 'string' ? message.username : undefined,
+        );
       case 'GET_BLOCKED_STATUSES': {
-        const uids: unknown = message.uids;
-        if (
-          !Array.isArray(uids) ||
-          !uids.every((uid) => typeof uid === 'string' && /^\d+$/.test(uid))
-        ) {
-          throw new Error('Invalid UID list for blocked status lookup');
+        const accounts: unknown = message.accounts;
+        if (!Array.isArray(accounts) || !accounts.every(isBlockedStatusQuery)) {
+          throw new Error('Invalid account list for blocked status lookup');
         }
-        return getBlockedStatuses(uids);
+        return getBlockedStatuses(accounts);
       }
       case 'GET_ACCOUNT_DATA':
         return (async () => fetchUserAccount(message.uid ?? '', await getAuthToken()))();
@@ -66,7 +77,7 @@ export function registerMessageHandlers(): void {
             [otherList]: lists[otherList].filter((item) => item.uid !== entry.uid),
           };
           await setUserLists(nextLists);
-          const isBlocked = await isUidBlocked(entry.uid);
+          const isBlocked = await isUidBlocked(entry.uid, entry.username);
           const blacklisted = nextLists.blacklist.some((item) => item.uid === entry.uid);
           const whitelisted = nextLists.whitelist.some((item) => item.uid === entry.uid);
           await notifyUserEntryUpdated(entry.uid, isBlocked, blacklisted, whitelisted);

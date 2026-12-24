@@ -101,7 +101,7 @@ export async function setupUserPageButton() {
   try {
     const [lists, isBlocked] = await Promise.all([
       browser.runtime.sendMessage({ type: 'GET_USER_LISTS' }),
-      browser.runtime.sendMessage({ type: 'IS_BLOCKED', uid }),
+      browser.runtime.sendMessage({ type: 'IS_BLOCKED', uid, username: getProfileUsername() }),
     ]);
     if (getProfileUid() !== uid || button.dataset.uid !== uid) return;
     if (typeof isBlocked !== 'boolean') {

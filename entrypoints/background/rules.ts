@@ -1,7 +1,13 @@
 import type { RuleSource, UserLists } from '../../types';
 import { type FlagDefinition } from '../../utils/flag-definitions';
 import { fetchFlagDefinitions, SERVER_URL } from '../../utils/server-api';
+import { isBlockedUsername } from '../../utils/username';
 import { getUserLists } from './user-lists';
+
+export interface BlockedStatusQuery {
+  uid: string;
+  username?: string;
+}
 
 interface CachedRules {
   ids: string[];
@@ -192,7 +198,7 @@ export async function getActiveRules(): Promise<string[]> {
   return [...(await getActiveRuleSet())];
 }
 
-export async function isUidBlocked(uid: string): Promise<boolean> {
+export async function isUidBlocked(uid: string, username?: string): Promise<boolean> {
   if (!/^\d+$/.test(uid)) {
     throw new Error(`Invalid account UID: ${uid}`);
   }
@@ -200,15 +206,24 @@ export async function isUidBlocked(uid: string): Promise<boolean> {
   const lists = await getUserLists();
   const whitelist = new Set(lists.whitelist.map((entry) => entry.uid));
   if (whitelist.has(uid)) return false;
+  if (isBlockedUsername(username)) return true;
   const blacklist = new Set(lists.blacklist.map((entry) => entry.uid));
   if (blacklist.has(uid)) return true;
 
   return (await getActiveRuleSet(lists)).has(uid);
 }
 
-export async function getBlockedStatuses(uids: string[]): Promise<Record<string, boolean>> {
-  const activeIds = await getActiveRuleSet();
-  return Object.fromEntries([...new Set(uids)].map((uid) => [uid, activeIds.has(uid)]));
+export async function getBlockedStatuses(
+  accounts: BlockedStatusQuery[],
+): Promise<Record<string, boolean>> {
+  const lists = await getUserLists();
+  const activeIds = await getActiveRuleSet(lists);
+  const whitelist = new Set(lists.whitelist.map((entry) => entry.uid));
+  const statuses: Record<string, boolean> = {};
+  for (const { uid, username } of accounts) {
+    statuses[uid] = !whitelist.has(uid) && (activeIds.has(uid) || isBlockedUsername(username));
+  }
+  return statuses;
 }
 
 export async function notifyRulesUpdated(ids?: string[]): Promise<string[]> {
