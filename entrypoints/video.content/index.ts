@@ -1,23 +1,15 @@
 import { browser } from 'wxt/browser';
 
-import { createFlagElements } from '../../utils/flag-list';
+import '../../utils/flag.css';
+import { createFlagElements, FLAG_LIST_CLASS } from '../../utils/flag';
 import { createRatingElement } from '../../utils/rating';
 import type { UserAccountData } from '../../utils/server-api';
 import { getUidFromUrl } from '../../utils/uid';
 
-import videoStyle from './style.css?raw';
+import './style.css';
 
-const VIDEO_STYLE_ID = 'bilibili-blocker-video-style';
 const UP_RATING_ID = 'bilibili-blocker-up-rating';
 const UP_FLAGS_ID = 'bilibili-blocker-up-flags';
-
-function injectVideoStyle() {
-  if (document.getElementById(VIDEO_STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = VIDEO_STYLE_ID;
-  style.textContent = videoStyle;
-  (document.head ?? document.documentElement).appendChild(style);
-}
 
 function getPublisher(): { uid: string; username: string } | null {
   const publisher = document.querySelector<HTMLAnchorElement>(
@@ -73,7 +65,7 @@ function renderRating(
 function renderFlags(container: HTMLElement, uid: string, username: string, data: UserAccountData) {
   if (container.dataset.state === 'ready') return;
   container.dataset.state = 'ready';
-  const flagElements = createFlagElements(data.flags, uid, 'bilibili-blocker-up-flag', username);
+  const flagElements = createFlagElements(data.flags, uid, undefined, username);
   container.replaceChildren(...flagElements);
   container.hidden = flagElements.length === 0;
 }
@@ -81,7 +73,6 @@ function renderFlags(container: HTMLElement, uid: string, username: string, data
 export default defineContentScript({
   matches: ['*://www.bilibili.com/video/*'],
   async main() {
-    injectVideoStyle();
     let redirecting = false;
     let checkedPublisher: string | null = null;
     const accountDataCache = new Map<string, UserAccountData>();
@@ -148,6 +139,7 @@ export default defineContentScript({
 
       const ratingContainer = ensureContainer(UP_RATING_ID, 'span', detailsTop);
       const flagsContainer = ensureContainer(UP_FLAGS_ID, 'div', upDetail);
+      flagsContainer.classList.add(FLAG_LIST_CLASS);
       for (const container of [ratingContainer, flagsContainer]) {
         if (container.dataset.uid !== uid) {
           container.dataset.uid = uid;

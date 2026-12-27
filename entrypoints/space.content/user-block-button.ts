@@ -3,18 +3,8 @@ import { browser } from 'wxt/browser';
 import type { SetUserEntryResult, UserLists } from '../../types';
 import { getUidFromUrl } from '../../utils/uid';
 
-import userButtonStyle from './user-block-button.css?raw';
-
 export const USER_BUTTON_ID = 'bilibili-blocker-user-button';
 const BLOCKED_STATUS_ID = 'bilibili-blocker-blocked-status';
-
-function injectUserButtonStyle() {
-  if (document.getElementById('bilibili-blocker-user-button-style')) return;
-  const style = document.createElement('style');
-  style.id = 'bilibili-blocker-user-button-style';
-  style.textContent = userButtonStyle;
-  document.head.appendChild(style);
-}
 
 function getProfileUid(): string | null {
   return getUidFromUrl(location.href);
@@ -52,8 +42,6 @@ export async function setupUserPageButton() {
   if (getProfileUid() !== uid) return;
   const operations = document.querySelector('.operations');
   if (!operations) return;
-
-  injectUserButtonStyle();
 
   let button = document.getElementById(USER_BUTTON_ID) as HTMLButtonElement | null;
   if (!button) {

@@ -1,8 +1,12 @@
 import { browser } from 'wxt/browser';
 
+import '../../utils/flag.css';
 import { getUidFromUrl } from '../../utils/uid';
 import { applyUserPageButtonState, setupUserPageButton, USER_BUTTON_ID } from './user-block-button';
 import { USER_FLAGS_CONTAINER_ID, setupUserFlags } from './user-flags';
+
+import './user-block-button.css';
+import './user-flags.css';
 
 function getProfileUid(): string | null {
   return getUidFromUrl(location.href);

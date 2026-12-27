@@ -1,31 +1,20 @@
 import { browser } from 'wxt/browser';
 
-import { createFlagElements } from '../../utils/flag-list';
+import { createFlagElements, FLAG_LIST_CLASS } from '../../utils/flag';
 import { createRatingElement } from '../../utils/rating';
 import { getAccountUrl, type UserAccountData } from '../../utils/server-api';
 import { getProfileUsername } from './user-block-button';
 
-import userFlagsStyle from './user-flags.css?raw';
-
 export const USER_FLAGS_CONTAINER_ID = 'bilibili-blocker-user-flags';
 const FLAGGING_LINK_ID = 'bilibili-blocker-flagging-link';
 
-function injectUserFlagsStyle() {
-  if (document.getElementById('bilibili-blocker-user-flags-style')) return;
-  const style = document.createElement('style');
-  style.id = 'bilibili-blocker-user-flags-style';
-  style.textContent = userFlagsStyle;
-  document.head.appendChild(style);
-}
-
 export async function setupUserFlags(uid: string, detailsTop: Element) {
-  injectUserFlagsStyle();
-
   let flagsContainer = document.getElementById(USER_FLAGS_CONTAINER_ID);
   if (!flagsContainer) {
     flagsContainer = document.createElement('div');
     flagsContainer.id = USER_FLAGS_CONTAINER_ID;
   }
+  flagsContainer.classList.add(FLAG_LIST_CLASS);
   if (flagsContainer.parentElement !== detailsTop) detailsTop.append(flagsContainer);
 
   let flaggingLink = document.getElementById(FLAGGING_LINK_ID) as HTMLAnchorElement | null;
@@ -59,9 +48,7 @@ export async function setupUserFlags(uid: string, detailsTop: Element) {
         createRatingElement(rating, result.ratingCount, uid, undefined, username),
       );
     }
-    flagsContainer.append(
-      ...createFlagElements(flags, uid, 'bilibili-blocker-user-flag', username),
-    );
+    flagsContainer.append(...createFlagElements(flags, uid, undefined, username));
     flagsContainer.hidden = flagsContainer.childElementCount === 0;
   } catch (err) {
     if (flagsContainer.dataset.uid !== uid) return;

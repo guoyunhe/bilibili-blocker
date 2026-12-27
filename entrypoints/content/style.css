@@ -19,20 +19,6 @@
   bottom: -18px;
   left: 0;
   width: 100%;
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 4px;
-  overflow: hidden;
-}
-
-.bilibili-blocker-video-account-flags > .bilibili-blocker-video-account-flag {
-  border-radius: 3px;
-  padding: 1px 4px;
-  background: #f1f2f3;
-  color: #61666d;
-  font-size: 11px;
-  line-height: 16px;
-  white-space: nowrap;
 }
 
 .bilibili-blocker-video-account-rating {

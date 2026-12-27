@@ -1,18 +1,17 @@
 import { browser } from 'wxt/browser';
 
-import { createFlagElements } from '../../utils/flag-list';
+import '../../utils/flag.css';
+import { createFlagElements, FLAG_LIST_CLASS, FLAG_LIST_COMPACT_CLASS } from '../../utils/flag';
 import { createRatingElement } from '../../utils/rating';
 import type { UserAccountData } from '../../utils/server-api';
 import { getUidFromUrl } from '../../utils/uid';
 
-import contentStyle from './style.css?raw';
+import './style.css';
 
-const HIDE_STYLE_ID = 'bilibili-blocker-hide-style';
 const HIDDEN_CLASS = 'bilibili-blocker-hidden';
 const USER_FLAGS_CLASS = 'bilibili-blocker-video-account-data';
 const USER_ROW_CLASS = 'bilibili-blocker-video-user-row';
 const USER_FLAGS_ROW_CLASS = 'bilibili-blocker-video-account-flags';
-const USER_FLAG_CLASS = 'bilibili-blocker-video-account-flag';
 const USER_RATING_CLASS = 'bilibili-blocker-video-account-rating';
 const VIDEO_CARD_SELECTOR =
   '.feed-card, .bili-feed-card, .video-page-card-small, .video-page-operator-card-small, .bili-video-card, .video-list-item, .col_3.col_xs_1_5.col_md_2.col_xl_1_7.mb_x40';
@@ -20,15 +19,6 @@ const VIDEO_CARD_SELECTOR =
 interface BlockedCacheEntry {
   username: string;
   blocked: boolean;
-}
-
-function injectHideStyle() {
-  if (!document.getElementById(HIDE_STYLE_ID)) {
-    const style = document.createElement('style');
-    style.id = HIDE_STYLE_ID;
-    style.textContent = contentStyle;
-    (document.head ?? document.documentElement).appendChild(style);
-  }
 }
 
 const USERNAME_SELECTOR = '.bili-video-card__info--author, .upname, .up-name';
@@ -99,8 +89,14 @@ function removeUserFlags(link: Element) {
   }
 }
 
+function createFlagListContainer() {
+  const list = document.createElement('span');
+  list.classList.add(FLAG_LIST_CLASS, FLAG_LIST_COMPACT_CLASS, USER_FLAGS_ROW_CLASS);
+  return list;
+}
+
 function renderUserFlags(link: Element, uid: string, account: UserAccountData, username: string) {
-  const flagElements = createFlagElements(account.flags, uid, USER_FLAG_CLASS, username);
+  const flagElements = createFlagElements(account.flags, uid, undefined, username);
   const hasRating = account.rating !== null;
   const hasFlags = flagElements.length > 0;
   if (!hasRating && !hasFlags) {
@@ -139,8 +135,7 @@ function renderUserFlags(link: Element, uid: string, account: UserAccountData, u
     if (hasFlags) {
       const target = info ?? upname;
       if (target) {
-        const flagsRow = document.createElement('span');
-        flagsRow.className = USER_FLAGS_ROW_CLASS;
+        const flagsRow = createFlagListContainer();
         flagsRow.dataset.uid = uid;
         flagsRow.append(...flagElements);
         target.append(flagsRow);
@@ -164,8 +159,7 @@ function renderUserFlags(link: Element, uid: string, account: UserAccountData, u
     );
   }
   if (hasFlags) {
-    const flagsRow = document.createElement('span');
-    flagsRow.className = USER_FLAGS_ROW_CLASS;
+    const flagsRow = createFlagListContainer();
     flagsRow.append(...flagElements);
     container.append(flagsRow);
   }
@@ -301,7 +295,6 @@ export default defineContentScript({
     const pendingAccountData = new Map<string, Promise<void>>();
     let rulesVersion = 0;
     const uidVersions = new Map<string, number>();
-    injectHideStyle();
 
     function requestBlockedStatus(uid: string, username: string) {
       const key = getPendingCheckKey(uid, username);
@@ -493,7 +486,6 @@ export default defineContentScript({
       if (message.type === 'RULES_UPDATED') {
         rulesVersion += 1;
         pendingChecks.clear();
-        injectHideStyle();
         void refreshVisibleBlockedStatuses();
       }
     });

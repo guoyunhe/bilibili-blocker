@@ -1,8 +1,7 @@
 import { browser } from 'wxt/browser';
 
-import homeStyle from './style.css?raw';
+import './style.css';
 
-const HOME_STYLE_ID = 'bilibili-blocker-home-style';
 const HOME_STYLE_CLASSES = [
   'bilibili-blocker-hide-floor-card',
   'bilibili-blocker-hide-live-card',
@@ -18,16 +17,6 @@ function updateHomeStyle(
   for (const [index, className] of HOME_STYLE_CLASSES.entries()) {
     document.documentElement.classList.toggle(className, enabled[index]);
   }
-  if (!enabled.some(Boolean)) {
-    document.getElementById(HOME_STYLE_ID)?.remove();
-    return;
-  }
-  if (document.getElementById(HOME_STYLE_ID)) return;
-
-  const style = document.createElement('style');
-  style.id = HOME_STYLE_ID;
-  style.textContent = homeStyle;
-  (document.head ?? document.documentElement).appendChild(style);
 }
 
 export default defineContentScript({
