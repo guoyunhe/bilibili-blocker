@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.0 - 2026-12-27
+
+### Added
+
+- Account links now include the current username so the server can keep account information in sync.
+- Community flags now distinguish active (score >= 3) and pending (score 1–2) states.
+
+### Improved
+
+- Unified flag list rendering and styling across pages, with CSS injected through WXT.
+
 ## 0.13.0 - 2026-12-24
 
 ### Added
