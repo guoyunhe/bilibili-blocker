@@ -1,9 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { fetchUserAccount } from './server-api';
+import { fetchUserAccount, getAccountUrl } from './server-api';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe('getAccountUrl', () => {
+  it('returns the account URL without a username', () => {
+    expect(getAccountUrl('123')).toBe('https://bilibili-blocker.guoyunhe.me/accounts/123');
+  });
+
+  it('adds an encoded username query parameter when provided', () => {
+    expect(getAccountUrl('123', ' 测试 用户 ')).toBe(
+      'https://bilibili-blocker.guoyunhe.me/accounts/123?username=%E6%B5%8B%E8%AF%95+%E7%94%A8%E6%88%B7',
+    );
+  });
 });
 
 describe('fetchUserAccount', () => {

@@ -4,8 +4,11 @@ const SERVER_API_URL = 'https://bilibili-blocker.guoyunhe.me/api';
 export const SERVER_URL = 'https://bilibili-blocker.guoyunhe.me';
 export const FLAG_DEFINITIONS_API_URL = `${SERVER_API_URL}/flags`;
 
-export function getAccountUrl(uid: string) {
-  return `${SERVER_URL}/accounts/${uid}`;
+export function getAccountUrl(uid: string, username?: string) {
+  const url = new URL(`/accounts/${uid}`, SERVER_URL);
+  const normalizedUsername = username?.trim();
+  if (normalizedUsername) url.searchParams.set('username', normalizedUsername);
+  return url.toString();
 }
 
 export interface UserFlag {

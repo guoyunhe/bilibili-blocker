@@ -14,11 +14,12 @@ export function createRatingElement(
   ratingCount: number,
   uid: string,
   className?: string,
+  username?: string,
 ): HTMLAnchorElement {
   const formattedRating = formatRating(rating);
   const ratingElement = document.createElement('a');
   if (className) ratingElement.className = className;
-  ratingElement.href = getAccountUrl(uid);
+  ratingElement.href = getAccountUrl(uid, username);
   ratingElement.target = '_blank';
   ratingElement.rel = 'noreferrer';
   ratingElement.style.color = 'inherit';

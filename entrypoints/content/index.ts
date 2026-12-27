@@ -99,8 +99,8 @@ function removeUserFlags(link: Element) {
   }
 }
 
-function renderUserFlags(link: Element, uid: string, account: UserAccountData) {
-  const flagElements = createFlagElements(account.flags, uid, USER_FLAG_CLASS);
+function renderUserFlags(link: Element, uid: string, account: UserAccountData, username: string) {
+  const flagElements = createFlagElements(account.flags, uid, USER_FLAG_CLASS, username);
   const hasRating = account.rating !== null;
   const hasFlags = flagElements.length > 0;
   if (!hasRating && !hasFlags) {
@@ -130,6 +130,7 @@ function renderUserFlags(link: Element, uid: string, account: UserAccountData) {
           account.ratingCount,
           uid,
           USER_RATING_CLASS,
+          username,
         );
         ratingElement.dataset.uid = uid;
         target.append(ratingElement);
@@ -159,7 +160,7 @@ function renderUserFlags(link: Element, uid: string, account: UserAccountData) {
   container.dataset.uid = uid;
   if (hasRating && account.rating !== null) {
     container.append(
-      createRatingElement(account.rating, account.ratingCount, uid, USER_RATING_CLASS),
+      createRatingElement(account.rating, account.ratingCount, uid, USER_RATING_CLASS, username),
     );
   }
   if (hasFlags) {
@@ -211,7 +212,7 @@ function processVideoCard(
       removeUserFlags(link);
     } else if (statuses.get(uid) === false) {
       const accountData = userAccountDataCache.get(uid);
-      if (accountData) renderUserFlags(link, uid, accountData);
+      if (accountData) renderUserFlags(link, uid, accountData, usernames.get(uid) ?? '');
       else requestUserAccountData(uid);
     }
   }

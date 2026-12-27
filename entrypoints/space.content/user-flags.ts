@@ -3,6 +3,7 @@ import { browser } from 'wxt/browser';
 import { createFlagElements } from '../../utils/flag-list';
 import { createRatingElement } from '../../utils/rating';
 import { getAccountUrl, type UserAccountData } from '../../utils/server-api';
+import { getProfileUsername } from './user-block-button';
 
 import userFlagsStyle from './user-flags.css?raw';
 
@@ -35,7 +36,7 @@ export async function setupUserFlags(uid: string, detailsTop: Element) {
     flaggingLink.target = '_blank';
     flaggingLink.rel = 'noreferrer';
   }
-  flaggingLink.href = getAccountUrl(uid);
+  flaggingLink.href = getAccountUrl(uid, getProfileUsername());
   if (flaggingLink.parentElement !== detailsTop) detailsTop.append(flaggingLink);
 
   if (flagsContainer.dataset.uid === uid) return;
@@ -52,10 +53,15 @@ export async function setupUserFlags(uid: string, detailsTop: Element) {
     const { rating, flags } = result;
 
     flagsContainer.replaceChildren();
+    const username = getProfileUsername();
     if (rating !== null) {
-      flagsContainer.append(createRatingElement(rating, result.ratingCount, uid));
+      flagsContainer.append(
+        createRatingElement(rating, result.ratingCount, uid, undefined, username),
+      );
     }
-    flagsContainer.append(...createFlagElements(flags, uid, 'bilibili-blocker-user-flag'));
+    flagsContainer.append(
+      ...createFlagElements(flags, uid, 'bilibili-blocker-user-flag', username),
+    );
     flagsContainer.hidden = flagsContainer.childElementCount === 0;
   } catch (err) {
     if (flagsContainer.dataset.uid !== uid) return;

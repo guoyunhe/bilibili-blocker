@@ -20,7 +20,7 @@ function getProfileUid(): string | null {
   return getUidFromUrl(location.href);
 }
 
-function getProfileUsername(): string {
+export function getProfileUsername(): string {
   const selectors = ['.up-name', '.h-name', '.nickname', 'h1'];
   for (const selector of selectors) {
     const text = document.querySelector(selector)?.textContent?.trim();

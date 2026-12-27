@@ -31,10 +31,6 @@ function getPublisher(): { uid: string; username: string } | null {
   return { uid, username: publisher.textContent?.trim() ?? '' };
 }
 
-function getPublisherUid(): string | null {
-  return getPublisher()?.uid ?? null;
-}
-
 function ensureContainer<K extends 'div' | 'span'>(
   id: string,
   tagName: K,
@@ -56,7 +52,12 @@ function setPlaceholder(container: HTMLElement, state: string, text: string) {
   container.hidden = false;
 }
 
-function renderRating(container: HTMLElement, uid: string, data: UserAccountData) {
+function renderRating(
+  container: HTMLElement,
+  uid: string,
+  username: string,
+  data: UserAccountData,
+) {
   if (container.dataset.state === 'ready') return;
   container.dataset.state = 'ready';
   container.replaceChildren();
@@ -65,14 +66,14 @@ function renderRating(container: HTMLElement, uid: string, data: UserAccountData
     return;
   }
 
-  container.append(createRatingElement(data.rating, data.ratingCount, uid));
+  container.append(createRatingElement(data.rating, data.ratingCount, uid, undefined, username));
   container.hidden = false;
 }
 
-function renderFlags(container: HTMLElement, uid: string, data: UserAccountData) {
+function renderFlags(container: HTMLElement, uid: string, username: string, data: UserAccountData) {
   if (container.dataset.state === 'ready') return;
   container.dataset.state = 'ready';
-  const flagElements = createFlagElements(data.flags, uid, 'bilibili-blocker-up-flag');
+  const flagElements = createFlagElements(data.flags, uid, 'bilibili-blocker-up-flag', username);
   container.replaceChildren(...flagElements);
   container.hidden = flagElements.length === 0;
 }
@@ -134,8 +135,10 @@ export default defineContentScript({
     }
 
     function syncAccountData() {
-      const uid = getPublisherUid();
+      const publisher = getPublisher();
+      const uid = publisher?.uid;
       if (!uid) return;
+      const username = publisher.username;
 
       const detailsTop = document.querySelector('.up-detail-top');
       const upDetail = document.querySelector('.up-detail');
@@ -154,8 +157,8 @@ export default defineContentScript({
 
       const data = accountDataCache.get(uid);
       if (data) {
-        renderRating(ratingContainer, uid, data);
-        renderFlags(flagsContainer, uid, data);
+        renderRating(ratingContainer, uid, username, data);
+        renderFlags(flagsContainer, uid, username, data);
         return;
       }
 
