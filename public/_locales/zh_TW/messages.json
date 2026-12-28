@@ -23,6 +23,12 @@
   "whitelistTab": {
     "message": "白名單"
   },
+  "levelFilterTab": {
+    "message": "等級過濾"
+  },
+  "newBadge": {
+    "message": "新"
+  },
   "settingsTab": {
     "message": "設定"
   },
@@ -88,5 +94,14 @@
   },
   "troll": {
     "message": "對立引戰"
+  },
+  "minUserLevelSetting": {
+    "message": "封鎖低等級帳號"
+  },
+  "minUserLevelOff": {
+    "message": "不封鎖"
+  },
+  "minUserLevelOption": {
+    "message": "低於 Lv$1"
   }
 }

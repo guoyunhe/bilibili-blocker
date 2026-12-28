@@ -23,6 +23,12 @@
   "whitelistTab": {
     "message": "Whitelist"
   },
+  "levelFilterTab": {
+    "message": "Level Filter"
+  },
+  "newBadge": {
+    "message": "New"
+  },
   "settingsTab": {
     "message": "Settings"
   },
@@ -88,5 +94,14 @@
   },
   "troll": {
     "message": "Troll"
+  },
+  "minUserLevelSetting": {
+    "message": "Block accounts below level"
+  },
+  "minUserLevelOff": {
+    "message": "Disabled"
+  },
+  "minUserLevelOption": {
+    "message": "Below Lv$1"
   }
 }

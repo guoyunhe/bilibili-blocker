@@ -21,6 +21,11 @@
   width: 100%;
 }
 
+.bilibili-blocker-video-account-level {
+  flex: 0 0 max-content;
+  margin-left: 6px;
+}
+
 .bilibili-blocker-video-account-rating {
   flex: 0 0 max-content;
   margin-left: 6px;

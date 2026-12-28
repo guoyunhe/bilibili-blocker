@@ -29,6 +29,42 @@ describe('isUidBlocked', () => {
   });
 });
 
+describe('level blocking', () => {
+  it('blocks accounts below the configured minimum level', async () => {
+    await storage.setItem('local:config', { minUserLevel: 3 });
+
+    expect(await isUidBlocked('123456', 'regular_user', 2)).toBe(true);
+    expect(await isUidBlocked('123456', 'regular_user', 3)).toBe(false);
+    expect(await isUidBlocked('123456', 'regular_user', 6)).toBe(false);
+  });
+
+  it('lets whitelisted accounts bypass level blocking', async () => {
+    await storage.setItem('local:config', { minUserLevel: 3 });
+    await storage.setItem('local:user-lists', {
+      blacklist: [],
+      whitelist: [{ uid: '123456', username: 'regular_user' }],
+    });
+
+    expect(await isUidBlocked('123456', 'regular_user', 0)).toBe(false);
+  });
+
+  it('combines level blocking with the whitelist in batch statuses', async () => {
+    await storage.setItem('local:config', { minUserLevel: 4 });
+    await storage.setItem('local:user-lists', {
+      blacklist: [],
+      whitelist: [{ uid: '3', username: 'whitelisted' }],
+    });
+
+    expect(
+      await getBlockedStatuses([
+        { uid: '1', username: 'low', level: 2 },
+        { uid: '2', username: 'high', level: 4 },
+        { uid: '3', username: 'whitelisted', level: 0 },
+      ]),
+    ).toEqual({ 1: true, 2: false, 3: false });
+  });
+});
+
 describe('getBlockedStatuses', () => {
   it('combines username prefix blocking with the whitelist', async () => {
     await storage.setItem('local:user-lists', {

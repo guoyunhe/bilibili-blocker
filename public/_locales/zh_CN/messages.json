@@ -23,6 +23,12 @@
   "whitelistTab": {
     "message": "白名单"
   },
+  "levelFilterTab": {
+    "message": "等级过滤"
+  },
+  "newBadge": {
+    "message": "新"
+  },
   "settingsTab": {
     "message": "设置"
   },
@@ -88,5 +94,14 @@
   },
   "troll": {
     "message": "对立引战"
+  },
+  "minUserLevelSetting": {
+    "message": "屏蔽低等级账号"
+  },
+  "minUserLevelOff": {
+    "message": "不屏蔽"
+  },
+  "minUserLevelOption": {
+    "message": "低于 Lv$1"
   }
 }

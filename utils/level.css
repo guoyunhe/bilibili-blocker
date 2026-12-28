@@ -1,0 +1,8 @@
+.bilibili-blocker-level {
+  display: inline-block;
+  flex: 0 0 max-content;
+  width: 26px;
+  height: 14px;
+  margin-left: 4px;
+  vertical-align: middle;
+}

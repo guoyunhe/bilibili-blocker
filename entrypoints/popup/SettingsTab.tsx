@@ -1,5 +1,5 @@
 interface SettingsTabProps {
-  config: Record<string, boolean>;
+  config: Record<string, boolean | number>;
   onToggle: (name: string, enabled: boolean) => void;
 }
 
@@ -18,7 +18,7 @@ function SettingsTab({ config, onToggle }: SettingsTabProps) {
             <input
               type='checkbox'
               className='toggle'
-              checked={config[key] ?? false}
+              checked={config[key] === true}
               onChange={(event) => onToggle(key, event.target.checked)}
             />
             <span className='rule-name'>{browser.i18n.getMessage(message)}</span>

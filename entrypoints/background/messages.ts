@@ -13,17 +13,27 @@ import {
   notifyUserEntryUpdated,
   refreshRules,
 } from './rules';
+import { getUserLevel } from './user-level';
 import { getUserLists, normalizeEntry, setUserLists } from './user-lists';
 
 const ADD_RULE_UIDS_MESSAGE_TYPE = 'ADD_RULE_UIDS';
 
+function isValidLevel(value: unknown): value is number | null | undefined {
+  return (
+    value === undefined ||
+    value === null ||
+    (typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 6)
+  );
+}
+
 function isBlockedStatusQuery(value: unknown): value is BlockedStatusQuery {
   if (typeof value !== 'object' || value === null) return false;
-  const query = value as { uid?: unknown; username?: unknown };
+  const query = value as { uid?: unknown; username?: unknown; level?: unknown };
   return (
     typeof query.uid === 'string' &&
     /^\d+$/.test(query.uid) &&
-    (query.username === undefined || typeof query.username === 'string')
+    (query.username === undefined || typeof query.username === 'string') &&
+    isValidLevel(query.level)
   );
 }
 
@@ -35,6 +45,7 @@ export function registerMessageHandlers(): void {
         return isUidBlocked(
           typeof message.uid === 'string' ? message.uid : '',
           typeof message.username === 'string' ? message.username : undefined,
+          isValidLevel(message.level) ? message.level : undefined,
         );
       case 'GET_BLOCKED_STATUSES': {
         const accounts: unknown = message.accounts;
@@ -45,6 +56,8 @@ export function registerMessageHandlers(): void {
       }
       case 'GET_ACCOUNT_DATA':
         return (async () => fetchUserAccount(message.uid ?? '', await getAuthToken()))();
+      case 'GET_USER_LEVEL':
+        return getUserLevel(typeof message.uid === 'string' ? message.uid : '');
       case 'SYNC_AUTH_TOKEN':
         return (async () => {
           const token: unknown = message.token;
@@ -55,7 +68,7 @@ export function registerMessageHandlers(): void {
           return { token };
         })();
       case 'GET_CONFIG':
-        return storage.getItem<Record<string, boolean>>('local:config');
+        return storage.getItem<Record<string, boolean | number>>('local:config');
       case 'SET_CONFIG':
         return storage.setItem('local:config', message.config);
       case 'GET_USER_LISTS':

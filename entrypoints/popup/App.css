@@ -13,11 +13,24 @@
   padding-bottom: 12px;
 }
 
+.app-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
 .app-header h1 {
   min-width: 0;
   font-size: 18px;
   margin: 0;
   color: #fb7299;
+}
+
+.app-version {
+  color: var(--popup-subtle);
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .app-links {
@@ -48,13 +61,18 @@
 
 .tabs {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   margin-bottom: 12px;
   border-bottom: 1px solid var(--popup-border);
+  overflow-x: auto;
 }
 
 .tab {
-  flex: 1;
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -62,12 +80,34 @@
   padding: 8px 4px;
   cursor: pointer;
   font-size: 12px;
+  white-space: nowrap;
+}
+
+.tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tab.active {
   border-bottom-color: #fb7299;
   color: #fb7299;
   font-weight: 600;
+}
+
+.tab-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  height: 14px;
+  border-radius: 999px;
+  padding: 0 4px;
+  background: #fb7299;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
 }
 
 .remove-btn {
@@ -236,4 +276,14 @@
   text-align: center;
   color: var(--popup-subtle);
   padding: 20px 0;
+}
+
+.level-select {
+  margin-left: auto;
+  border: 1px solid var(--popup-control-border);
+  border-radius: 4px;
+  background: var(--popup-surface);
+  color: var(--popup-foreground);
+  padding: 2px 6px;
+  font-size: 12px;
 }

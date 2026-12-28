@@ -4,15 +4,16 @@ import type { RuleSource, SetUserEntryResult, UserEntry, UserLists } from '../..
 
 import './App.css';
 import BlacklistTab from './BlacklistTab';
+import LevelFilterTab from './LevelFilterTab';
 import RulesTab from './RulesTab';
 import SettingsTab from './SettingsTab';
 import WhitelistTab from './WhitelistTab';
 
 interface Config {
-  [sourceName: string]: boolean;
+  [sourceName: string]: boolean | number;
 }
 
-type Tab = 'rules' | 'blacklist' | 'whitelist' | 'settings';
+type Tab = 'rules' | 'blacklist' | 'whitelist' | 'levelFilter' | 'settings';
 
 function App() {
   const [sources, setSources] = useState<RuleSource[]>([]);
@@ -109,6 +110,21 @@ function App() {
     [config],
   );
 
+  const handleMinUserLevelChange = useCallback(
+    async (minUserLevel: number) => {
+      const newConfig = { ...config, minUserLevel };
+      setConfig(newConfig);
+      await browser.runtime.sendMessage({ type: 'SET_CONFIG', config: newConfig });
+      const tabs = await browser.tabs.query({ url: '*://*.bilibili.com/*' });
+      for (const tab of tabs) {
+        if (tab.id) {
+          browser.tabs.sendMessage(tab.id, { type: 'RULES_UPDATED' });
+        }
+      }
+    },
+    [config],
+  );
+
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
@@ -141,7 +157,10 @@ function App() {
   return (
     <div className='app-container'>
       <header className='app-header'>
-        <h1>{browser.i18n.getMessage('extensionName')}</h1>
+        <div className='app-title'>
+          <h1>{browser.i18n.getMessage('extensionName')}</h1>
+          <span className='app-version'>v{browser.runtime.getManifest().version}</span>
+        </div>
         <nav className='app-links' aria-label='External links'>
           <a
             href='https://github.com/guoyunhe/bilibili-blocker'
@@ -176,16 +195,25 @@ function App() {
           {browser.i18n.getMessage('rulesTab')}
         </button>
         <button
+          className={activeTab === 'levelFilter' ? 'tab active' : 'tab'}
+          onClick={() => setActiveTab('levelFilter')}
+        >
+          <span className='tab-label'>{browser.i18n.getMessage('levelFilterTab')}</span>
+          <span aria-hidden='true' className='tab-badge'>
+            {browser.i18n.getMessage('newBadge')}
+          </span>
+        </button>
+        <button
           className={activeTab === 'blacklist' ? 'tab active' : 'tab'}
           onClick={() => setActiveTab('blacklist')}
         >
-          {browser.i18n.getMessage('blacklistTab')} ({lists.blacklist.length})
+          {browser.i18n.getMessage('blacklistTab')}
         </button>
         <button
           className={activeTab === 'whitelist' ? 'tab active' : 'tab'}
           onClick={() => setActiveTab('whitelist')}
         >
-          {browser.i18n.getMessage('whitelistTab')} ({lists.whitelist.length})
+          {browser.i18n.getMessage('whitelistTab')}
         </button>
         <button
           className={activeTab === 'settings' ? 'tab active' : 'tab'}
@@ -213,6 +241,8 @@ function App() {
           entries={lists.whitelist}
           onRemove={(entry) => handleUserEntry('whitelist', entry, false)}
         />
+      ) : activeTab === 'levelFilter' ? (
+        <LevelFilterTab config={config} onMinUserLevelChange={handleMinUserLevelChange} />
       ) : (
         <SettingsTab config={config} onToggle={handleToggle} />
       )}

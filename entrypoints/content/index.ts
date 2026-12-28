@@ -1,7 +1,9 @@
 import { browser } from 'wxt/browser';
 
 import '../../utils/flag.css';
+import '../../utils/level.css';
 import { createFlagElements, FLAG_LIST_CLASS, FLAG_LIST_COMPACT_CLASS } from '../../utils/flag';
+import { createLevelElement } from '../../utils/level';
 import { createRatingElement } from '../../utils/rating';
 import type { UserAccountData } from '../../utils/server-api';
 import { getUidFromUrl } from '../../utils/uid';
@@ -13,13 +15,17 @@ const USER_FLAGS_CLASS = 'bilibili-blocker-video-account-data';
 const USER_ROW_CLASS = 'bilibili-blocker-video-user-row';
 const USER_FLAGS_ROW_CLASS = 'bilibili-blocker-video-account-flags';
 const USER_RATING_CLASS = 'bilibili-blocker-video-account-rating';
+const USER_LEVEL_CLASS = 'bilibili-blocker-video-account-level';
 const VIDEO_CARD_SELECTOR =
   '.feed-card, .bili-feed-card, .video-page-card-small, .video-page-operator-card-small, .bili-video-card, .video-list-item, .col_3.col_xs_1_5.col_md_2.col_xl_1_7.mb_x40';
 
 interface BlockedCacheEntry {
   username: string;
+  level: number | null | undefined;
   blocked: boolean;
 }
+
+const EMPTY_USER_ACCOUNT: UserAccountData = { rating: null, ratingCount: 0, flags: [] };
 
 const USERNAME_SELECTOR = '.bili-video-card__info--author, .upname, .up-name';
 
@@ -35,22 +41,31 @@ function getUsernameFromLink(link: Element): string {
   return (author?.textContent ?? link.textContent ?? '').trim();
 }
 
+function getLevelStateKey(level: number | null | undefined): string {
+  return level === undefined ? '' : level === null ? 'none' : String(level);
+}
+
 function getCachedBlockedStatus(
   cache: Map<string, BlockedCacheEntry>,
   uid: string,
   username: string,
+  level: number | null | undefined,
 ): boolean | undefined {
   const entry = cache.get(uid);
   if (!entry) return undefined;
-  if (entry.username !== username) {
+  if (entry.username !== username || entry.level !== level) {
     cache.delete(uid);
     return undefined;
   }
   return entry.blocked;
 }
 
-function getPendingCheckKey(uid: string, username: string): string {
-  return `${uid}\0${username}`;
+function getPendingCheckKey(
+  uid: string,
+  username: string,
+  level: number | null | undefined,
+): string {
+  return `${uid}\0${username}\0${getLevelStateKey(level)}`;
 }
 
 function getVideoCard(link: Element): Element | null {
@@ -76,7 +91,9 @@ function removeUserFlags(link: Element) {
   const smallCard = link.closest('.video-page-card-small');
   if (smallCard) {
     smallCard
-      .querySelectorAll(`.${USER_RATING_CLASS}, .${USER_FLAGS_ROW_CLASS}, .${USER_FLAGS_CLASS}`)
+      .querySelectorAll(
+        `.${USER_LEVEL_CLASS}, .${USER_RATING_CLASS}, .${USER_FLAGS_ROW_CLASS}, .${USER_FLAGS_CLASS}`,
+      )
       .forEach((element) => element.remove());
     return;
   }
@@ -95,20 +112,33 @@ function createFlagListContainer() {
   return list;
 }
 
-function renderUserFlags(link: Element, uid: string, account: UserAccountData, username: string) {
-  const flagElements = createFlagElements(account.flags, uid, undefined, username);
+function renderUserAccount(
+  link: Element,
+  uid: string,
+  account: UserAccountData,
+  username: string,
+  level: number | null | undefined,
+) {
+  const flagElements = createFlagElements(account.flags, uid, undefined, username, level);
+  const hasLevel = typeof level === 'number';
   const hasRating = account.rating !== null;
   const hasFlags = flagElements.length > 0;
-  if (!hasRating && !hasFlags) {
+  if (!hasLevel && !hasRating && !hasFlags) {
     removeUserFlags(link);
     return;
   }
 
+  const levelKey = getLevelStateKey(level);
   const smallCard = link.closest('.video-page-card-small');
   if (smallCard) {
+    const existingLevel = smallCard.querySelector<HTMLElement>(`.${USER_LEVEL_CLASS}`);
     const existingRating = smallCard.querySelector<HTMLElement>(`.${USER_RATING_CLASS}`);
     const existingFlags = smallCard.querySelector<HTMLElement>(`.${USER_FLAGS_ROW_CLASS}`);
+    const levelMatches = hasLevel
+      ? existingLevel?.dataset.uid === uid && existingLevel.dataset.level === levelKey
+      : !existingLevel;
     if (
+      levelMatches &&
       (hasRating ? existingRating?.dataset.uid === uid : !existingRating) &&
       (hasFlags ? existingFlags?.dataset.uid === uid : !existingFlags)
     ) {
@@ -118,6 +148,14 @@ function renderUserFlags(link: Element, uid: string, account: UserAccountData, u
     removeUserFlags(link);
     const upname = smallCard.querySelector('.upname');
     const info = smallCard.querySelector('.info');
+    if (typeof level === 'number') {
+      const target = upname ?? info;
+      if (target) {
+        const levelElement = createLevelElement(level, USER_LEVEL_CLASS);
+        levelElement.dataset.uid = uid;
+        target.append(levelElement);
+      }
+    }
     if (hasRating && account.rating !== null) {
       const target = upname ?? info;
       if (target) {
@@ -127,6 +165,7 @@ function renderUserFlags(link: Element, uid: string, account: UserAccountData, u
           uid,
           USER_RATING_CLASS,
           username,
+          level,
         );
         ratingElement.dataset.uid = uid;
         target.append(ratingElement);
@@ -147,15 +186,29 @@ function renderUserFlags(link: Element, uid: string, account: UserAccountData, u
   const next = link.nextElementSibling;
   const existing =
     next instanceof HTMLElement && next.classList.contains(USER_FLAGS_CLASS) ? next : null;
-  if (existing?.dataset.uid === uid) return;
+  const stateKey = `${uid}|${levelKey}|${hasRating ? '1' : '0'}|${hasFlags ? '1' : '0'}|${flagElements.length}`;
+  if (existing?.dataset.uid === uid && existing.dataset.stateKey === stateKey) return;
   removeUserFlags(link);
 
   const container = document.createElement('span');
   container.className = USER_FLAGS_CLASS;
   container.dataset.uid = uid;
+  container.dataset.stateKey = stateKey;
+  if (typeof level === 'number') {
+    const levelElement = createLevelElement(level, USER_LEVEL_CLASS);
+    levelElement.dataset.uid = uid;
+    container.append(levelElement);
+  }
   if (hasRating && account.rating !== null) {
     container.append(
-      createRatingElement(account.rating, account.ratingCount, uid, USER_RATING_CLASS, username),
+      createRatingElement(
+        account.rating,
+        account.ratingCount,
+        uid,
+        USER_RATING_CLASS,
+        username,
+        level,
+      ),
     );
   }
   if (hasFlags) {
@@ -170,9 +223,11 @@ function renderUserFlags(link: Element, uid: string, account: UserAccountData, u
 function processVideoCard(
   card: Element,
   blockedUidCache: Map<string, BlockedCacheEntry>,
-  requestBlockedStatus: (uid: string, username: string) => void,
+  requestBlockedStatus: (uid: string, username: string, level?: number | null) => void,
   userAccountDataCache: Map<string, UserAccountData>,
   requestUserAccountData: (uid: string) => void,
+  userLevelCache: Map<string, number | null>,
+  requestUserLevel: (uid: string) => void,
 ) {
   const links = [...card.querySelectorAll('a[href*="space.bilibili.com"]')];
   const uidLinks: Array<{ link: Element; uid: string }> = [];
@@ -190,9 +245,10 @@ function processVideoCard(
   let shouldHide = false;
   for (const { link, uid } of uidLinks) {
     const username = usernames.get(uid) ?? '';
-    let status = getCachedBlockedStatus(blockedUidCache, uid, username);
+    const level = userLevelCache.get(uid);
+    let status = getCachedBlockedStatus(blockedUidCache, uid, username, level);
     if (status === undefined) {
-      requestBlockedStatus(uid, username);
+      requestBlockedStatus(uid, username, level);
       status = undefined;
     }
     statuses.set(uid, status);
@@ -205,9 +261,17 @@ function processVideoCard(
     if (shouldHide) {
       removeUserFlags(link);
     } else if (statuses.get(uid) === false) {
+      const level = userLevelCache.get(uid);
+      if (level === undefined) requestUserLevel(uid);
       const accountData = userAccountDataCache.get(uid);
-      if (accountData) renderUserFlags(link, uid, accountData, usernames.get(uid) ?? '');
-      else requestUserAccountData(uid);
+      if (!accountData) requestUserAccountData(uid);
+      renderUserAccount(
+        link,
+        uid,
+        accountData ?? EMPTY_USER_ACCOUNT,
+        usernames.get(uid) ?? '',
+        level,
+      );
     }
   }
 }
@@ -215,9 +279,11 @@ function processVideoCard(
 function processUidCards(
   uid: string,
   blockedUidCache: Map<string, BlockedCacheEntry>,
-  requestBlockedStatus: (uid: string, username: string) => void,
+  requestBlockedStatus: (uid: string, username: string, level?: number | null) => void,
   userAccountDataCache: Map<string, UserAccountData>,
   requestUserAccountData: (uid: string) => void,
+  userLevelCache: Map<string, number | null>,
+  requestUserLevel: (uid: string) => void,
 ) {
   const start = Date.now();
   const cards = new Set<Element>();
@@ -234,6 +300,8 @@ function processUidCards(
       requestBlockedStatus,
       userAccountDataCache,
       requestUserAccountData,
+      userLevelCache,
+      requestUserLevel,
     );
   }
   console.log(`Processed UID cards for ${uid} in ${Date.now() - start}ms`);
@@ -241,9 +309,11 @@ function processUidCards(
 
 function processVideoCards(
   blockedUidCache: Map<string, BlockedCacheEntry>,
-  requestBlockedStatus: (uid: string, username: string) => void,
+  requestBlockedStatus: (uid: string, username: string, level?: number | null) => void,
   userAccountDataCache: Map<string, UserAccountData>,
   requestUserAccountData: (uid: string) => void,
+  userLevelCache: Map<string, number | null>,
+  requestUserLevel: (uid: string) => void,
 ) {
   const start = Date.now();
   const links = document.querySelectorAll('a[href*="space.bilibili.com"]');
@@ -268,6 +338,8 @@ function processVideoCards(
       requestBlockedStatus,
       userAccountDataCache,
       requestUserAccountData,
+      userLevelCache,
+      requestUserLevel,
     );
     if (card.classList.contains(HIDDEN_CLASS)) hiddenCards.add(card);
   }
@@ -276,6 +348,7 @@ function processVideoCards(
     if (!visibleUids.has(uid)) {
       blockedUidCache.delete(uid);
       userAccountDataCache.delete(uid);
+      userLevelCache.delete(uid);
     }
   }
 
@@ -293,34 +366,38 @@ export default defineContentScript({
     const pendingChecks = new Map<string, Promise<void>>();
     const userAccountDataCache = new Map<string, UserAccountData>();
     const pendingAccountData = new Map<string, Promise<void>>();
+    const userLevelCache = new Map<string, number | null>();
+    const pendingUserLevels = new Map<string, Promise<void>>();
     let rulesVersion = 0;
     const uidVersions = new Map<string, number>();
 
-    function requestBlockedStatus(uid: string, username: string) {
-      const key = getPendingCheckKey(uid, username);
+    function requestBlockedStatus(uid: string, username: string, level?: number | null) {
+      const key = getPendingCheckKey(uid, username, level);
       if (
         pendingChecks.has(key) ||
-        getCachedBlockedStatus(blockedUidCache, uid, username) !== undefined
+        getCachedBlockedStatus(blockedUidCache, uid, username, level) !== undefined
       )
         return;
 
       const version = rulesVersion;
       const uidVersion = uidVersions.get(uid) ?? 0;
       const request = browser.runtime
-        .sendMessage({ type: 'IS_BLOCKED', uid, username })
+        .sendMessage({ type: 'IS_BLOCKED', uid, username, level })
         .then((isBlocked: unknown) => {
           if (typeof isBlocked !== 'boolean') {
             throw new Error(`Invalid blocked status response for ${uid}`);
           }
           if (version !== rulesVersion || uidVersion !== (uidVersions.get(uid) ?? 0)) return;
 
-          blockedUidCache.set(uid, { username, blocked: isBlocked });
+          blockedUidCache.set(uid, { username, level, blocked: isBlocked });
           processUidCards(
             uid,
             blockedUidCache,
             requestBlockedStatus,
             userAccountDataCache,
             requestUserAccountData,
+            userLevelCache,
+            requestUserLevel,
           );
         })
         .catch((err) => {
@@ -345,6 +422,8 @@ export default defineContentScript({
             requestBlockedStatus,
             userAccountDataCache,
             requestUserAccountData,
+            userLevelCache,
+            requestUserLevel,
           );
         })
         .catch((err) => {
@@ -354,6 +433,39 @@ export default defineContentScript({
           if (pendingAccountData.get(uid) === request) pendingAccountData.delete(uid);
         });
       pendingAccountData.set(uid, request);
+    }
+
+    function requestUserLevel(uid: string) {
+      if (pendingUserLevels.has(uid) || userLevelCache.has(uid)) return;
+
+      const request = browser.runtime
+        .sendMessage({ type: 'GET_USER_LEVEL', uid })
+        .then((level: unknown) => {
+          if (
+            level !== null &&
+            (typeof level !== 'number' || !Number.isInteger(level) || level < 0 || level > 6)
+          ) {
+            throw new Error(`Invalid user level response for ${uid}`);
+          }
+          userLevelCache.set(uid, level);
+          processUidCards(
+            uid,
+            blockedUidCache,
+            requestBlockedStatus,
+            userAccountDataCache,
+            requestUserAccountData,
+            userLevelCache,
+            requestUserLevel,
+          );
+        })
+        .catch((err) => {
+          console.error(`Failed to load user level for ${uid}:`, err);
+          userLevelCache.set(uid, null);
+        })
+        .finally(() => {
+          if (pendingUserLevels.get(uid) === request) pendingUserLevels.delete(uid);
+        });
+      pendingUserLevels.set(uid, request);
     }
 
     async function refreshVisibleBlockedStatuses() {
@@ -375,6 +487,8 @@ export default defineContentScript({
           requestBlockedStatus,
           userAccountDataCache,
           requestUserAccountData,
+          userLevelCache,
+          requestUserLevel,
         );
         return;
       }
@@ -382,7 +496,11 @@ export default defineContentScript({
       try {
         const statuses: unknown = await browser.runtime.sendMessage({
           type: 'GET_BLOCKED_STATUSES',
-          accounts: [...visibleAccounts].map(([uid, username]) => ({ uid, username })),
+          accounts: [...visibleAccounts].map(([uid, username]) => ({
+            uid,
+            username,
+            level: userLevelCache.get(uid),
+          })),
         });
         if (!isBlockedStatusMap(statuses)) {
           throw new Error('Invalid blocked status response');
@@ -403,7 +521,11 @@ export default defineContentScript({
             status !== undefined &&
             (uidVersions.get(uid) ?? 0) === uidVersionsAtRequest.get(uid)
           ) {
-            blockedUidCache.set(uid, { username, blocked: status });
+            blockedUidCache.set(uid, {
+              username,
+              level: userLevelCache.get(uid),
+              blocked: status,
+            });
           }
         }
         processVideoCards(
@@ -411,6 +533,8 @@ export default defineContentScript({
           requestBlockedStatus,
           userAccountDataCache,
           requestUserAccountData,
+          userLevelCache,
+          requestUserLevel,
         );
       } catch (err) {
         console.error('Failed to refresh visible blocked statuses:', err);
@@ -445,6 +569,8 @@ export default defineContentScript({
           requestBlockedStatus,
           userAccountDataCache,
           requestUserAccountData,
+          userLevelCache,
+          requestUserLevel,
         );
       }
     });
@@ -471,6 +597,7 @@ export default defineContentScript({
         const existing = blockedUidCache.get(uid);
         blockedUidCache.set(uid, {
           username: existing?.username ?? '',
+          level: existing?.level,
           blocked: message.isBlocked,
         });
         processUidCards(
@@ -479,6 +606,8 @@ export default defineContentScript({
           requestBlockedStatus,
           userAccountDataCache,
           requestUserAccountData,
+          userLevelCache,
+          requestUserLevel,
         );
         return;
       }

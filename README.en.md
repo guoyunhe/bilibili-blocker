@@ -33,6 +33,7 @@ Block low-quality or unwanted content by account UID, with subscribed rules and 
 - **Custom whitelist**: Allow accounts matched by subscribed rules; whitelist entries take priority over subscribed rules.
 - **Automatic default-username blocking**: Automatically block accounts whose usernames start with `iOS游客_` or `bili_`, except whitelisted accounts.
 - **Community ratings and flags**: View color-coded five-star ratings, rating counts, and active or pending flags on profile pages, video pages, and unblocked video cards, with links to account details.
+- **User levels and low-level blocking**: Show account Lv levels on video cards and video-page user cards, and optionally block accounts below a chosen level (covering Lv0-Lv5).
 - **Local management**: Blacklists and whitelists are stored only in the browser and do not modify Bilibili's official block list.
 - **Dynamic content support**: Automatically process content loaded after the initial page load.
 

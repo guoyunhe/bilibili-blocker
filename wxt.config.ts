@@ -11,7 +11,7 @@ export default defineConfig({
     host_permissions: ['*://*.bilibili.com/*', 'https://bilibili-blocker.guoyunhe.me/*'],
     web_accessible_resources: [
       {
-        resources: ['icon/*.png'],
+        resources: ['icon/*.png', 'img/level/*.svg'],
         matches: ['<all_urls>'],
       },
     ],

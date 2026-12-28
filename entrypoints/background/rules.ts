@@ -1,12 +1,15 @@
 import type { RuleSource, UserLists } from '../../types';
 import { type FlagDefinition } from '../../utils/flag-definitions';
+import { isLevelBlocked, normalizeMinUserLevel } from '../../utils/level';
 import { fetchFlagDefinitions, SERVER_URL } from '../../utils/server-api';
 import { isBlockedUsername } from '../../utils/username';
+import { getUserLevel } from './user-level';
 import { getUserLists } from './user-lists';
 
 export interface BlockedStatusQuery {
   uid: string;
   username?: string;
+  level?: number | null;
 }
 
 interface CachedRules {
@@ -198,7 +201,27 @@ export async function getActiveRules(): Promise<string[]> {
   return [...(await getActiveRuleSet())];
 }
 
-export async function isUidBlocked(uid: string, username?: string): Promise<boolean> {
+async function getMinUserLevel(): Promise<number> {
+  const config = await storage.getItem<Record<string, boolean | number>>('local:config');
+  return normalizeMinUserLevel(config?.minUserLevel);
+}
+
+async function isBlockedByLevel(
+  uid: string,
+  level: number | null | undefined,
+  minUserLevel: number,
+): Promise<boolean> {
+  if (minUserLevel <= 0) return false;
+  const resolvedLevel =
+    typeof level === 'number' ? level : await getUserLevel(uid).catch(() => null);
+  return isLevelBlocked(resolvedLevel, minUserLevel);
+}
+
+export async function isUidBlocked(
+  uid: string,
+  username?: string,
+  level?: number | null,
+): Promise<boolean> {
   if (!/^\d+$/.test(uid)) {
     throw new Error(`Invalid account UID: ${uid}`);
   }
@@ -209,8 +232,9 @@ export async function isUidBlocked(uid: string, username?: string): Promise<bool
   if (isBlockedUsername(username)) return true;
   const blacklist = new Set(lists.blacklist.map((entry) => entry.uid));
   if (blacklist.has(uid)) return true;
+  if ((await getActiveRuleSet(lists)).has(uid)) return true;
 
-  return (await getActiveRuleSet(lists)).has(uid);
+  return isBlockedByLevel(uid, level, await getMinUserLevel());
 }
 
 export async function getBlockedStatuses(
@@ -219,11 +243,15 @@ export async function getBlockedStatuses(
   const lists = await getUserLists();
   const activeIds = await getActiveRuleSet(lists);
   const whitelist = new Set(lists.whitelist.map((entry) => entry.uid));
-  const statuses: Record<string, boolean> = {};
-  for (const { uid, username } of accounts) {
-    statuses[uid] = !whitelist.has(uid) && (activeIds.has(uid) || isBlockedUsername(username));
-  }
-  return statuses;
+  const minUserLevel = await getMinUserLevel();
+  const entries = await Promise.all(
+    accounts.map(async ({ uid, username, level }) => {
+      if (whitelist.has(uid)) return [uid, false] as const;
+      const blocked = activeIds.has(uid) || isBlockedUsername(username);
+      return [uid, blocked || (await isBlockedByLevel(uid, level, minUserLevel))] as const;
+    }),
+  );
+  return Object.fromEntries(entries);
 }
 
 export async function notifyRulesUpdated(ids?: string[]): Promise<string[]> {

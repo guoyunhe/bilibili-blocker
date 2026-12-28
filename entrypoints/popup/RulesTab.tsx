@@ -2,7 +2,7 @@ import type { RuleSource } from '../../types';
 
 interface RulesTabProps {
   sources: RuleSource[];
-  config: Record<string, boolean>;
+  config: Record<string, boolean | number>;
   refreshing: boolean;
   onToggle: (name: string, enabled: boolean) => void;
   onRefresh: () => void;
@@ -20,7 +20,8 @@ function RulesTab({ sources, config, refreshing, onToggle, onRefresh }: RulesTab
         {sources
           .toSorted((a, b) => a.name.localeCompare(b.name))
           .map((source) => {
-            const enabled = config[source.name] ?? source.recommended;
+            const configured = config[source.name];
+            const enabled = typeof configured === 'boolean' ? configured : source.recommended;
             return (
               <li key={source.name} className='rule-item'>
                 <label className='rule-label'>

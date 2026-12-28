@@ -1,13 +1,16 @@
 import { browser } from 'wxt/browser';
 
 import '../../utils/flag.css';
+import '../../utils/level.css';
 import { createFlagElements, FLAG_LIST_CLASS } from '../../utils/flag';
+import { createLevelElement } from '../../utils/level';
 import { createRatingElement } from '../../utils/rating';
 import type { UserAccountData } from '../../utils/server-api';
 import { getUidFromUrl } from '../../utils/uid';
 
 import './style.css';
 
+const UP_LEVEL_ID = 'bilibili-blocker-up-level';
 const UP_RATING_ID = 'bilibili-blocker-up-rating';
 const UP_FLAGS_ID = 'bilibili-blocker-up-flags';
 
@@ -44,6 +47,21 @@ function setPlaceholder(container: HTMLElement, state: string, text: string) {
   container.hidden = false;
 }
 
+function renderLevel(container: HTMLElement, uid: string, level: number | null) {
+  const state = level === null ? 'none' : String(level);
+  if (container.dataset.uid === uid && container.dataset.state === state) return;
+  container.dataset.uid = uid;
+  container.dataset.state = state;
+  container.replaceChildren();
+  if (level === null) {
+    container.hidden = true;
+    return;
+  }
+
+  container.append(createLevelElement(level));
+  container.hidden = false;
+}
+
 function renderRating(
   container: HTMLElement,
   uid: string,
@@ -77,6 +95,8 @@ export default defineContentScript({
     let checkedPublisher: string | null = null;
     const accountDataCache = new Map<string, UserAccountData>();
     const pendingAccountUids = new Set<string>();
+    const userLevelCache = new Map<string, number | null>();
+    const pendingUserLevelUids = new Set<string>();
     let failedAccountUid: string | null = null;
 
     async function checkPublisher() {
@@ -96,6 +116,7 @@ export default defineContentScript({
           type: 'IS_BLOCKED',
           uid,
           username,
+          level: userLevelCache.get(uid),
         });
         const current = getPublisher();
         if (!isBlocked || current?.uid !== uid || redirecting) return;
@@ -125,6 +146,29 @@ export default defineContentScript({
       syncAccountData();
     }
 
+    async function loadUserLevel(uid: string) {
+      pendingUserLevelUids.add(uid);
+      try {
+        const level = (await browser.runtime.sendMessage({
+          type: 'GET_USER_LEVEL',
+          uid,
+        })) as unknown;
+        if (
+          level !== null &&
+          (typeof level !== 'number' || !Number.isInteger(level) || level < 0 || level > 6)
+        ) {
+          throw new Error(`Invalid user level response for ${uid}`);
+        }
+        userLevelCache.set(uid, level);
+      } catch (err) {
+        console.error(`Failed to load user level for ${uid}:`, err);
+        userLevelCache.set(uid, null);
+      } finally {
+        pendingUserLevelUids.delete(uid);
+      }
+      syncAccountData();
+    }
+
     function syncAccountData() {
       const publisher = getPublisher();
       const uid = publisher?.uid;
@@ -137,14 +181,26 @@ export default defineContentScript({
 
       if (failedAccountUid !== uid) failedAccountUid = null;
 
+      const levelContainer = ensureContainer(UP_LEVEL_ID, 'span', detailsTop);
       const ratingContainer = ensureContainer(UP_RATING_ID, 'span', detailsTop);
+      if (levelContainer.nextElementSibling !== ratingContainer) {
+        detailsTop.insertBefore(levelContainer, ratingContainer);
+      }
       const flagsContainer = ensureContainer(UP_FLAGS_ID, 'div', upDetail);
       flagsContainer.classList.add(FLAG_LIST_CLASS);
-      for (const container of [ratingContainer, flagsContainer]) {
+      for (const container of [levelContainer, ratingContainer, flagsContainer]) {
         if (container.dataset.uid !== uid) {
           container.dataset.uid = uid;
           delete container.dataset.state;
         }
+      }
+
+      const level = userLevelCache.get(uid);
+      if (level !== undefined) {
+        renderLevel(levelContainer, uid, level);
+      } else if (!pendingUserLevelUids.has(uid)) {
+        levelContainer.hidden = true;
+        void loadUserLevel(uid);
       }
 
       const data = accountDataCache.get(uid);
