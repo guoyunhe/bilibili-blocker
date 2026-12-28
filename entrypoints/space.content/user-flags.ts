@@ -3,7 +3,7 @@ import { browser } from 'wxt/browser';
 import { createFlagElements, FLAG_LIST_CLASS } from '../../utils/flag';
 import { createRatingElement } from '../../utils/rating';
 import { getAccountUrl, type UserAccountData } from '../../utils/server-api';
-import { getProfileUsername } from './user-block-button';
+import { getProfileLevel, getProfileUsername } from './user-block-button';
 
 export const USER_FLAGS_CONTAINER_ID = 'bilibili-blocker-user-flags';
 const FLAGGING_LINK_ID = 'bilibili-blocker-flagging-link';
@@ -25,7 +25,7 @@ export async function setupUserFlags(uid: string, detailsTop: Element) {
     flaggingLink.target = '_blank';
     flaggingLink.rel = 'noreferrer';
   }
-  flaggingLink.href = getAccountUrl(uid, getProfileUsername());
+  flaggingLink.href = getAccountUrl(uid, getProfileUsername(), getProfileLevel());
   if (flaggingLink.parentElement !== detailsTop) detailsTop.append(flaggingLink);
 
   if (flagsContainer.dataset.uid === uid) return;
@@ -43,12 +43,13 @@ export async function setupUserFlags(uid: string, detailsTop: Element) {
 
     flagsContainer.replaceChildren();
     const username = getProfileUsername();
+    const level = getProfileLevel();
     if (rating !== null) {
       flagsContainer.append(
-        createRatingElement(rating, result.ratingCount, uid, undefined, username),
+        createRatingElement(rating, result.ratingCount, uid, undefined, username, level),
       );
     }
-    flagsContainer.append(...createFlagElements(flags, uid, undefined, username));
+    flagsContainer.append(...createFlagElements(flags, uid, undefined, username, level));
     flagsContainer.hidden = flagsContainer.childElementCount === 0;
   } catch (err) {
     if (flagsContainer.dataset.uid !== uid) return;

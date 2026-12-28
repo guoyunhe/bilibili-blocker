@@ -16,6 +16,24 @@ describe('getAccountUrl', () => {
       'https://bilibili-blocker.guoyunhe.me/accounts/123?username=%E6%B5%8B%E8%AF%95+%E7%94%A8%E6%88%B7',
     );
   });
+
+  it('adds a level query parameter when provided', () => {
+    expect(getAccountUrl('123', '测试用户', 4)).toBe(
+      'https://bilibili-blocker.guoyunhe.me/accounts/123?username=%E6%B5%8B%E8%AF%95%E7%94%A8%E6%88%B7&level=4',
+    );
+    expect(getAccountUrl('123', undefined, 0)).toBe(
+      'https://bilibili-blocker.guoyunhe.me/accounts/123?level=0',
+    );
+  });
+
+  it('ignores out-of-range levels', () => {
+    expect(getAccountUrl('123', undefined, 7)).toBe(
+      'https://bilibili-blocker.guoyunhe.me/accounts/123',
+    );
+    expect(getAccountUrl('123', undefined, -1)).toBe(
+      'https://bilibili-blocker.guoyunhe.me/accounts/123',
+    );
+  });
 });
 
 describe('fetchUserAccount', () => {

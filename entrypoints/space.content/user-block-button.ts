@@ -1,6 +1,7 @@
 import { browser } from 'wxt/browser';
 
 import type { SetUserEntryResult, UserLists } from '../../types';
+import { parseProfileLevel } from '../../utils/level';
 import { getUidFromUrl } from '../../utils/uid';
 
 export const USER_BUTTON_ID = 'bilibili-blocker-user-button';
@@ -17,6 +18,15 @@ export function getProfileUsername(): string {
     if (text) return text;
   }
   return getProfileUid() ?? '';
+}
+
+export function getProfileLevel(): number | null {
+  const levelIcons = document.querySelectorAll('.level-icon, [class*="user_level_"]');
+  for (const icon of levelIcons) {
+    const level = parseProfileLevel(icon.className);
+    if (level !== null) return level;
+  }
+  return null;
 }
 
 export function applyUserPageButtonState(uid: string, lists: UserLists, isBlocked: boolean): void {
