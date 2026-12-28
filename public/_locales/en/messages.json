@@ -104,6 +104,9 @@
   "minUserLevelOption": {
     "message": "Below Lv$1"
   },
+  "minUserLevelNote": {
+    "message": "Level data comes from the Bilibili Blocker server cache and may be incomplete or outdated."
+  },
   "minUserRatingSetting": {
     "message": "Block low-rated accounts"
   },
@@ -112,5 +115,8 @@
   },
   "minUserRatingOption": {
     "message": "Below $1 stars"
+  },
+  "minUserRatingNote": {
+    "message": "Rating filtering takes effect only after an account has received at least 3 user ratings."
   }
 }

@@ -296,6 +296,13 @@
   margin-bottom: 12px;
 }
 
+.filter-note {
+  margin: 8px 0 0;
+  color: var(--popup-subtle);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .level-filter-value {
   color: var(--popup-subtle);
   font-size: 12px;

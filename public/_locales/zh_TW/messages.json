@@ -104,6 +104,9 @@
   "minUserLevelOption": {
     "message": "低於 Lv$1"
   },
+  "minUserLevelNote": {
+    "message": "等級資料來自 Bilibili Blocker 伺服器的快取，可能不完整或未及時更新。"
+  },
   "minUserRatingSetting": {
     "message": "封鎖低評分帳號"
   },
@@ -112,5 +115,8 @@
   },
   "minUserRatingOption": {
     "message": "低於 $1 星"
+  },
+  "minUserRatingNote": {
+    "message": "評分封鎖需要帳號至少收到 3 位使用者的評價後才會生效。"
   }
 }

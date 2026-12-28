@@ -104,6 +104,9 @@
   "minUserLevelOption": {
     "message": "低于 Lv$1"
   },
+  "minUserLevelNote": {
+    "message": "等级数据来自 Bilibili Blocker 服务器的缓存，可能不全或未及时更新。"
+  },
   "minUserRatingSetting": {
     "message": "屏蔽低评分账号"
   },
@@ -112,5 +115,8 @@
   },
   "minUserRatingOption": {
     "message": "低于 $1 星"
+  },
+  "minUserRatingNote": {
+    "message": "评分屏蔽需要账号至少收到 3 位用户的评价后才会生效。"
   }
 }

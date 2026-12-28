@@ -65,6 +65,7 @@ function LevelFilterTab({
             );
           })}
         </div>
+        <p className='filter-note'>{browser.i18n.getMessage('minUserLevelNote')}</p>
       </section>
 
       <section className='filter-section'>
@@ -99,6 +100,7 @@ function LevelFilterTab({
             );
           })}
         </div>
+        <p className='filter-note'>{browser.i18n.getMessage('minUserRatingNote')}</p>
       </section>
     </div>
   );
