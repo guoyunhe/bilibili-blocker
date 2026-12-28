@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.15.0 - 2026-12-28
+
+### Added
+
+- Display account Lv level icons on video cards and video-page user cards, fetching levels from the server account API.
+- Add a Level Filter tab in the popup with an SVG-tick slider to block accounts below the selected level (covering Lv0-Lv5).
+- Block accounts by rating using a 0-5 star slider with 0.1 precision, applied only when the account has at least 3 ratings.
+- Show the current extension version in the popup header.
+
+### Improved
+
+- Account page links now include the current level so the server can keep account information in sync.
+- Improve popup tab layout by removing counters and text wrapping, and add a "New" badge to the Level Filter tab.
+
+### Fixed
+
+- Fetch level data without credentials to reduce account risk.
+
 ## 0.14.0 - 2026-12-27
 
 ### Added

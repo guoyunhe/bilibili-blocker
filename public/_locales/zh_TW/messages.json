@@ -103,5 +103,14 @@
   },
   "minUserLevelOption": {
     "message": "低於 Lv$1"
+  },
+  "minUserRatingSetting": {
+    "message": "封鎖低評分帳號"
+  },
+  "minUserRatingOff": {
+    "message": "不封鎖"
+  },
+  "minUserRatingOption": {
+    "message": "低於 $1 星"
   }
 }

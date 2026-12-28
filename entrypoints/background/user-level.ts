@@ -1,38 +1,52 @@
-import { fetchUserLevel } from '../../utils/bilibili-api';
+import { fetchUserAccountSummary, type UserAccountSummary } from '../../utils/bilibili-api';
 
-const USER_LEVEL_CACHE_PREFIX = 'local:user-level:';
-const USER_LEVEL_CACHE_DURATION = 24 * 60 * 60 * 1000;
+const USER_ACCOUNT_CACHE_PREFIX = 'local:user-account:';
+const USER_ACCOUNT_CACHE_DURATION = 24 * 60 * 60 * 1000;
 
-interface CachedUserLevel {
-  level: number | null;
+interface CachedUserAccount extends UserAccountSummary {
   timestamp: number;
 }
 
-const pendingUserLevels = new Map<string, Promise<number | null>>();
+const pendingUserAccounts = new Map<string, Promise<UserAccountSummary>>();
 
-export async function getUserLevel(uid: string): Promise<number | null> {
+export async function getUserAccountSummary(uid: string): Promise<UserAccountSummary> {
   if (!/^\d+$/.test(uid)) {
     throw new Error(`Invalid account UID: ${uid}`);
   }
 
-  const pending = pendingUserLevels.get(uid);
+  const pending = pendingUserAccounts.get(uid);
   if (pending) return pending;
 
-  const key: `local:${string}` = `${USER_LEVEL_CACHE_PREFIX}${uid}`;
+  const key: `local:${string}` = `${USER_ACCOUNT_CACHE_PREFIX}${uid}`;
   const request = (async () => {
-    const cached = await storage.getItem<CachedUserLevel>(key);
-    if (cached && Date.now() - cached.timestamp <= USER_LEVEL_CACHE_DURATION) {
-      return cached.level;
+    const cached = await storage.getItem<CachedUserAccount>(key);
+    if (cached && Date.now() - cached.timestamp <= USER_ACCOUNT_CACHE_DURATION) {
+      return {
+        level: cached.level,
+        rating: cached.rating,
+        ratingCount: cached.ratingCount ?? 0,
+      };
     }
 
-    const level = await fetchUserLevel(uid);
-    if (level !== null) {
-      await storage.setItem<CachedUserLevel>(key, { level, timestamp: Date.now() });
+    const summary = await fetchUserAccountSummary(uid);
+    if (summary.level !== null || summary.rating !== null || summary.ratingCount > 0) {
+      await storage.setItem<CachedUserAccount>(key, {
+        ...summary,
+        timestamp: Date.now(),
+      });
     }
-    return level;
+    return summary;
   })().finally(() => {
-    pendingUserLevels.delete(uid);
+    pendingUserAccounts.delete(uid);
   });
-  pendingUserLevels.set(uid, request);
+  pendingUserAccounts.set(uid, request);
   return request;
+}
+
+export async function getUserLevel(uid: string): Promise<number | null> {
+  return (await getUserAccountSummary(uid)).level;
+}
+
+export async function getUserRating(uid: string): Promise<number | null> {
+  return (await getUserAccountSummary(uid)).rating;
 }

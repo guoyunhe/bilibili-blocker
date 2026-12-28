@@ -282,6 +282,12 @@
   padding: 4px 0;
 }
 
+.filter-section + .filter-section {
+  margin-top: 20px;
+  border-top: 1px solid var(--popup-border-subtle);
+  padding-top: 16px;
+}
+
 .level-filter-header {
   display: flex;
   align-items: center;
@@ -324,4 +330,30 @@
 .level-slider-tick:hover,
 .level-slider-tick.active {
   opacity: 1;
+}
+
+.rating-slider-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--popup-muted);
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+
+.rating-slider-tick:hover,
+.rating-slider-tick.active {
+  opacity: 1;
+}
+
+.rating-slider-tick.active {
+  color: #fb7299;
+  font-weight: 600;
 }

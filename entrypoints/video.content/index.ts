@@ -117,6 +117,8 @@ export default defineContentScript({
           uid,
           username,
           level: userLevelCache.get(uid),
+          rating: accountDataCache.get(uid)?.rating,
+          ratingCount: accountDataCache.get(uid)?.ratingCount,
         });
         const current = getPublisher();
         if (!isBlocked || current?.uid !== uid || redirecting) return;

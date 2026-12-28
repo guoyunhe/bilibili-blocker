@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import type { RuleSource, SetUserEntryResult, UserEntry, UserLists } from '../../types';
+import { normalizeMinUserRating } from '../../utils/rating';
 
 import './App.css';
 import BlacklistTab from './BlacklistTab';
@@ -113,6 +114,24 @@ function App() {
   const handleMinUserLevelChange = useCallback(
     async (minUserLevel: number) => {
       const newConfig = { ...config, minUserLevel };
+      setConfig(newConfig);
+      await browser.runtime.sendMessage({ type: 'SET_CONFIG', config: newConfig });
+      const tabs = await browser.tabs.query({ url: '*://*.bilibili.com/*' });
+      for (const tab of tabs) {
+        if (tab.id) {
+          browser.tabs.sendMessage(tab.id, { type: 'RULES_UPDATED' });
+        }
+      }
+    },
+    [config],
+  );
+
+  const handleMinUserRatingChange = useCallback(
+    async (minUserRating: number) => {
+      const newConfig = {
+        ...config,
+        minUserRating: normalizeMinUserRating(minUserRating),
+      };
       setConfig(newConfig);
       await browser.runtime.sendMessage({ type: 'SET_CONFIG', config: newConfig });
       const tabs = await browser.tabs.query({ url: '*://*.bilibili.com/*' });
@@ -242,7 +261,11 @@ function App() {
           onRemove={(entry) => handleUserEntry('whitelist', entry, false)}
         />
       ) : activeTab === 'levelFilter' ? (
-        <LevelFilterTab config={config} onMinUserLevelChange={handleMinUserLevelChange} />
+        <LevelFilterTab
+          config={config}
+          onMinUserLevelChange={handleMinUserLevelChange}
+          onMinUserRatingChange={handleMinUserRatingChange}
+        />
       ) : (
         <SettingsTab config={config} onToggle={handleToggle} />
       )}

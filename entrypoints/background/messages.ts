@@ -26,14 +26,38 @@ function isValidLevel(value: unknown): value is number | null | undefined {
   );
 }
 
+function isValidRating(value: unknown): value is number | null | undefined {
+  return (
+    value === undefined ||
+    value === null ||
+    (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100)
+  );
+}
+
+function isValidRatingCount(value: unknown): value is number | null | undefined {
+  return (
+    value === undefined ||
+    value === null ||
+    (typeof value === 'number' && Number.isInteger(value) && value >= 0)
+  );
+}
+
 function isBlockedStatusQuery(value: unknown): value is BlockedStatusQuery {
   if (typeof value !== 'object' || value === null) return false;
-  const query = value as { uid?: unknown; username?: unknown; level?: unknown };
+  const query = value as {
+    uid?: unknown;
+    username?: unknown;
+    level?: unknown;
+    rating?: unknown;
+    ratingCount?: unknown;
+  };
   return (
     typeof query.uid === 'string' &&
     /^\d+$/.test(query.uid) &&
     (query.username === undefined || typeof query.username === 'string') &&
-    isValidLevel(query.level)
+    isValidLevel(query.level) &&
+    isValidRating(query.rating) &&
+    isValidRatingCount(query.ratingCount)
   );
 }
 
@@ -46,6 +70,8 @@ export function registerMessageHandlers(): void {
           typeof message.uid === 'string' ? message.uid : '',
           typeof message.username === 'string' ? message.username : undefined,
           isValidLevel(message.level) ? message.level : undefined,
+          isValidRating(message.rating) ? message.rating : undefined,
+          isValidRatingCount(message.ratingCount) ? message.ratingCount : undefined,
         );
       case 'GET_BLOCKED_STATUSES': {
         const accounts: unknown = message.accounts;

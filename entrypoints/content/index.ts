@@ -500,6 +500,8 @@ export default defineContentScript({
             uid,
             username,
             level: userLevelCache.get(uid),
+            rating: userAccountDataCache.get(uid)?.rating,
+            ratingCount: userAccountDataCache.get(uid)?.ratingCount,
           })),
         });
         if (!isBlockedStatusMap(statuses)) {

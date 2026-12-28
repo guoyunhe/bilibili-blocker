@@ -65,6 +65,51 @@ describe('level blocking', () => {
   });
 });
 
+describe('rating blocking', () => {
+  it('blocks accounts below the configured minimum rating', async () => {
+    await storage.setItem('local:config', { minUserRating: 2.5 });
+
+    expect(await isUidBlocked('123456', 'regular_user', undefined, 40, 3)).toBe(true);
+    expect(await isUidBlocked('123456', 'regular_user', undefined, 48, 3)).toBe(true);
+    expect(await isUidBlocked('123456', 'regular_user', undefined, 50, 3)).toBe(false);
+    expect(await isUidBlocked('123456', 'regular_user', undefined, 100, 3)).toBe(false);
+  });
+
+  it('does not block accounts with fewer than 3 ratings', async () => {
+    await storage.setItem('local:config', { minUserRating: 2.5 });
+
+    expect(await isUidBlocked('123456', 'regular_user', undefined, 40, 2)).toBe(false);
+    expect(await isUidBlocked('123456', 'regular_user', undefined, 40, 0)).toBe(false);
+  });
+
+  it('lets whitelisted accounts bypass rating blocking', async () => {
+    await storage.setItem('local:config', { minUserRating: 2.5 });
+    await storage.setItem('local:user-lists', {
+      blacklist: [],
+      whitelist: [{ uid: '123456', username: 'regular_user' }],
+    });
+
+    expect(await isUidBlocked('123456', 'regular_user', undefined, 0, 10)).toBe(false);
+  });
+
+  it('combines rating blocking with the whitelist in batch statuses', async () => {
+    await storage.setItem('local:config', { minUserRating: 3 });
+    await storage.setItem('local:user-lists', {
+      blacklist: [],
+      whitelist: [{ uid: '3', username: 'whitelisted' }],
+    });
+
+    expect(
+      await getBlockedStatuses([
+        { uid: '1', username: 'low', rating: 40, ratingCount: 5 },
+        { uid: '2', username: 'high', rating: 60, ratingCount: 5 },
+        { uid: '3', username: 'whitelisted', rating: 0, ratingCount: 5 },
+        { uid: '4', username: 'few-ratings', rating: 40, ratingCount: 2 },
+      ]),
+    ).toEqual({ 1: true, 2: false, 3: false, 4: false });
+  });
+});
+
 describe('getBlockedStatuses', () => {
   it('combines username prefix blocking with the whitelist', async () => {
     await storage.setItem('local:user-lists', {

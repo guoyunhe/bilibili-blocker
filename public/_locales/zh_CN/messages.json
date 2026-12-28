@@ -103,5 +103,14 @@
   },
   "minUserLevelOption": {
     "message": "低于 Lv$1"
+  },
+  "minUserRatingSetting": {
+    "message": "屏蔽低评分账号"
+  },
+  "minUserRatingOff": {
+    "message": "不屏蔽"
+  },
+  "minUserRatingOption": {
+    "message": "低于 $1 星"
   }
 }

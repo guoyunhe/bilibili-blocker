@@ -103,5 +103,14 @@
   },
   "minUserLevelOption": {
     "message": "Below Lv$1"
+  },
+  "minUserRatingSetting": {
+    "message": "Block low-rated accounts"
+  },
+  "minUserRatingOff": {
+    "message": "Disabled"
+  },
+  "minUserRatingOption": {
+    "message": "Below $1 stars"
   }
 }
