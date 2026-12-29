@@ -4,7 +4,12 @@ export const SERVER_API_URL = 'https://bilibili-blocker.guoyunhe.me/api';
 export const SERVER_URL = 'https://bilibili-blocker.guoyunhe.me';
 export const FLAG_DEFINITIONS_API_URL = `${SERVER_API_URL}/flags`;
 
-export function getAccountUrl(uid: string, username?: string, level?: number | null) {
+export function getAccountUrl(
+  uid: string,
+  username?: string,
+  level?: number | null,
+  follower?: number | null,
+) {
   const url = new URL(`/accounts/${uid}`, SERVER_URL);
   const normalizedUsername = username?.trim();
   if (normalizedUsername) url.searchParams.set('username', normalizedUsername);
@@ -16,6 +21,15 @@ export function getAccountUrl(uid: string, username?: string, level?: number | n
     level <= 6
   ) {
     url.searchParams.set('level', String(level));
+  }
+  if (
+    follower !== null &&
+    follower !== undefined &&
+    Number.isSafeInteger(follower) &&
+    follower >= 0 &&
+    follower <= 4_294_967_295
+  ) {
+    url.searchParams.set('follower', String(follower));
   }
   return url.toString();
 }

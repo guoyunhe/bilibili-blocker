@@ -29,6 +29,26 @@ export function getProfileLevel(): number | null {
   return null;
 }
 
+function parseFollowerCount(value: string | null | undefined): number | null {
+  const normalized = value?.replaceAll(',', '').trim();
+  if (!normalized || !/^\d+$/.test(normalized)) return null;
+  const follower = Number(normalized);
+  return Number.isSafeInteger(follower) && follower <= 4_294_967_295 ? follower : null;
+}
+
+export function getProfileFollower(): number | null {
+  const numbers = document.querySelectorAll('.nav-statistics__item-num');
+  for (const numberElement of numbers) {
+    const container = numberElement.closest('.nav-statistics__item') ?? numberElement.parentElement;
+    if (!container?.textContent?.includes('粉丝')) continue;
+    const follower = parseFollowerCount(
+      numberElement.getAttribute('title') ?? numberElement.textContent,
+    );
+    if (follower !== null) return follower;
+  }
+  return null;
+}
+
 export function applyUserPageButtonState(uid: string, lists: UserLists, isBlocked: boolean): void {
   const button = document.getElementById(USER_BUTTON_ID) as HTMLButtonElement | null;
   const blockedStatus = document.getElementById(BLOCKED_STATUS_ID);

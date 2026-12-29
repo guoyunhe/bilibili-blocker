@@ -34,6 +34,24 @@ describe('getAccountUrl', () => {
       'https://bilibili-blocker.guoyunhe.me/accounts/123',
     );
   });
+
+  it('adds a follower query parameter when provided', () => {
+    expect(getAccountUrl('123', '测试用户', 4, 6645)).toBe(
+      'https://bilibili-blocker.guoyunhe.me/accounts/123?username=%E6%B5%8B%E8%AF%95%E7%94%A8%E6%88%B7&level=4&follower=6645',
+    );
+    expect(getAccountUrl('123', undefined, undefined, 0)).toBe(
+      'https://bilibili-blocker.guoyunhe.me/accounts/123?follower=0',
+    );
+  });
+
+  it('ignores invalid follower counts', () => {
+    expect(getAccountUrl('123', undefined, undefined, -1)).toBe(
+      'https://bilibili-blocker.guoyunhe.me/accounts/123',
+    );
+    expect(getAccountUrl('123', undefined, undefined, 1.5)).toBe(
+      'https://bilibili-blocker.guoyunhe.me/accounts/123',
+    );
+  });
 });
 
 describe('fetchUserAccount', () => {

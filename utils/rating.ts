@@ -45,11 +45,12 @@ export function createRatingElement(
   className?: string,
   username?: string,
   level?: number | null,
+  follower?: number | null,
 ): HTMLAnchorElement {
   const formattedRating = formatRating(rating);
   const ratingElement = document.createElement('a');
   if (className) ratingElement.className = className;
-  ratingElement.href = getAccountUrl(uid, username, level);
+  ratingElement.href = getAccountUrl(uid, username, level, follower);
   ratingElement.target = '_blank';
   ratingElement.rel = 'noreferrer';
   ratingElement.style.color = 'inherit';

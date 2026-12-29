@@ -15,8 +15,9 @@ export function createFlagElements(
   className?: string,
   username?: string,
   level?: number | null,
+  follower?: number | null,
 ): HTMLAnchorElement[] {
-  const href = getAccountUrl(uid, username, level);
+  const href = getAccountUrl(uid, username, level, follower);
   return flags
     .filter((flag) => flag.status === 'approved' || flag.score > 0)
     .map((flag) => {
