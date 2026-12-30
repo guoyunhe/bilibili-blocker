@@ -18,6 +18,7 @@
     "postinstall": "wxt prepare",
     "prepare": "husky",
     "prezip": "pnpm run build",
+    "readme:flags": "tsx scripts/update-readme-flags.ts",
     "screenshot": "pnpm run build:chrome && tsx scripts/make-screenshots.ts",
     "test": "vitest run",
     "test:ui": "vitest --ui",
