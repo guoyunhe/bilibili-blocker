@@ -18,6 +18,7 @@
     "postinstall": "wxt prepare",
     "prepare": "husky",
     "prezip": "pnpm run build",
+    "screenshot": "pnpm run build:chrome && tsx scripts/make-screenshots.ts",
     "test": "vitest run",
     "test:ui": "vitest --ui",
     "test:watch": "vitest",

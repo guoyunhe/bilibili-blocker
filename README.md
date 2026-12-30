@@ -19,10 +19,14 @@
 ## 屏幕截图
 
 <p>
-	<a href='./screenshots/1-home.png' target='_blank'><img src='./screenshots/1-home.png' alt='home' width='200' /></a>
-	<a href='./screenshots/2-video.png' target='_blank'><img src='./screenshots/2-video.png' alt='video' width='200' /></a>
-	<a href='./screenshots/3-search.png' target='_blank'><img src='./screenshots/3-search.png' alt='search' width='200' /></a>
-	<a href='./screenshots/4-popup.png' target='_blank'><img src='./screenshots/4-popup.png' alt='popup' width='200' /></a>
+	<a href='./screenshots/1-popup-rules.png' target='_blank'><img src='./screenshots/1-popup-rules.png' alt='规则' width='200' /></a>
+	<a href='./screenshots/2-popup-level-filter.png' target='_blank'><img src='./screenshots/2-popup-level-filter.png' alt='等级过滤' width='200' /></a>
+	<a href='./screenshots/3-popup-blacklist.png' target='_blank'><img src='./screenshots/3-popup-blacklist.png' alt='黑名单' width='200' /></a>
+	<a href='./screenshots/4-popup-whitelist.png' target='_blank'><img src='./screenshots/4-popup-whitelist.png' alt='白名单' width='200' /></a>
+	<a href='./screenshots/5-popup-settings.png' target='_blank'><img src='./screenshots/5-popup-settings.png' alt='设置' width='200' /></a>
+	<a href='./screenshots/6-home.png' target='_blank'><img src='./screenshots/6-home.png' alt='首页' width='200' /></a>
+	<a href='./screenshots/7-space.png' target='_blank'><img src='./screenshots/7-space.png' alt='用户空间' width='200' /></a>
+	<a href='./screenshots/8-vote.png' target='_blank'><img src='./screenshots/8-vote.png' alt='投票' width='200' /></a>
 </p>
 
 ## 功能特性
