@@ -3,6 +3,7 @@ import { browser } from 'wxt/browser';
 import '../../utils/flag.css';
 import '../../utils/level.css';
 import { createFlagElements, FLAG_LIST_CLASS, FLAG_LIST_COMPACT_CLASS } from '../../utils/flag';
+import { createFollowerElement } from '../../utils/follower';
 import { createLevelElement } from '../../utils/level';
 import { createRatingElement } from '../../utils/rating';
 import type { UserAccountData } from '../../utils/server-api';
@@ -16,6 +17,7 @@ const USER_ROW_CLASS = 'bilibili-blocker-video-user-row';
 const USER_FLAGS_ROW_CLASS = 'bilibili-blocker-video-account-flags';
 const USER_RATING_CLASS = 'bilibili-blocker-video-account-rating';
 const USER_LEVEL_CLASS = 'bilibili-blocker-video-account-level';
+const USER_FOLLOWER_CLASS = 'bilibili-blocker-video-account-follower';
 const VIDEO_CARD_SELECTOR =
   '.feed-card, .bili-feed-card, .video-page-card-small, .video-page-operator-card-small, .bili-video-card, .video-list-item, .col_3.col_xs_1_5.col_md_2.col_xl_1_7.mb_x40';
 
@@ -25,7 +27,12 @@ interface BlockedCacheEntry {
   blocked: boolean;
 }
 
-const EMPTY_USER_ACCOUNT: UserAccountData = { rating: null, ratingCount: 0, flags: [] };
+const EMPTY_USER_ACCOUNT: UserAccountData = {
+  follower: null,
+  rating: null,
+  ratingCount: 0,
+  flags: [],
+};
 
 const USERNAME_SELECTOR = '.bili-video-card__info--author, .upname, .up-name';
 
@@ -43,6 +50,10 @@ function getUsernameFromLink(link: Element): string {
 
 function getLevelStateKey(level: number | null | undefined): string {
   return level === undefined ? '' : level === null ? 'none' : String(level);
+}
+
+function getFollowerStateKey(follower: number | null | undefined): string {
+  return follower === null || follower === undefined ? 'none' : String(follower);
 }
 
 function getCachedBlockedStatus(
@@ -92,7 +103,7 @@ function removeUserFlags(link: Element) {
   if (smallCard) {
     smallCard
       .querySelectorAll(
-        `.${USER_LEVEL_CLASS}, .${USER_RATING_CLASS}, .${USER_FLAGS_ROW_CLASS}, .${USER_FLAGS_CLASS}`,
+        `.${USER_LEVEL_CLASS}, .${USER_FOLLOWER_CLASS}, .${USER_RATING_CLASS}, .${USER_FLAGS_ROW_CLASS}, .${USER_FLAGS_CLASS}`,
       )
       .forEach((element) => element.remove());
     return;
@@ -119,26 +130,40 @@ function renderUserAccount(
   username: string,
   level: number | null | undefined,
 ) {
-  const flagElements = createFlagElements(account.flags, uid, undefined, username, level);
+  const flagElements = createFlagElements(
+    account.flags,
+    uid,
+    undefined,
+    username,
+    level,
+    account.follower,
+  );
   const hasLevel = typeof level === 'number';
+  const hasFollower = account.follower !== null;
   const hasRating = account.rating !== null;
   const hasFlags = flagElements.length > 0;
-  if (!hasLevel && !hasRating && !hasFlags) {
+  if (!hasLevel && !hasFollower && !hasRating && !hasFlags) {
     removeUserFlags(link);
     return;
   }
 
   const levelKey = getLevelStateKey(level);
+  const followerKey = getFollowerStateKey(account.follower);
   const smallCard = link.closest('.video-page-card-small');
   if (smallCard) {
     const existingLevel = smallCard.querySelector<HTMLElement>(`.${USER_LEVEL_CLASS}`);
+    const existingFollower = smallCard.querySelector<HTMLElement>(`.${USER_FOLLOWER_CLASS}`);
     const existingRating = smallCard.querySelector<HTMLElement>(`.${USER_RATING_CLASS}`);
     const existingFlags = smallCard.querySelector<HTMLElement>(`.${USER_FLAGS_ROW_CLASS}`);
     const levelMatches = hasLevel
       ? existingLevel?.dataset.uid === uid && existingLevel.dataset.level === levelKey
       : !existingLevel;
+    const followerMatches = hasFollower
+      ? existingFollower?.dataset.uid === uid && existingFollower.dataset.follower === followerKey
+      : !existingFollower;
     if (
       levelMatches &&
+      followerMatches &&
       (hasRating ? existingRating?.dataset.uid === uid : !existingRating) &&
       (hasFlags ? existingFlags?.dataset.uid === uid : !existingFlags)
     ) {
@@ -156,6 +181,21 @@ function renderUserAccount(
         target.append(levelElement);
       }
     }
+    if (hasFollower && account.follower !== null) {
+      const target = upname ?? info;
+      if (target) {
+        const followerElement = createFollowerElement(
+          account.follower,
+          uid,
+          USER_FOLLOWER_CLASS,
+          username,
+          level,
+        );
+        followerElement.dataset.uid = uid;
+        followerElement.dataset.follower = followerKey;
+        target.append(followerElement);
+      }
+    }
     if (hasRating && account.rating !== null) {
       const target = upname ?? info;
       if (target) {
@@ -166,6 +206,7 @@ function renderUserAccount(
           USER_RATING_CLASS,
           username,
           level,
+          account.follower,
         );
         ratingElement.dataset.uid = uid;
         target.append(ratingElement);
@@ -186,7 +227,7 @@ function renderUserAccount(
   const next = link.nextElementSibling;
   const existing =
     next instanceof HTMLElement && next.classList.contains(USER_FLAGS_CLASS) ? next : null;
-  const stateKey = `${uid}|${levelKey}|${hasRating ? '1' : '0'}|${hasFlags ? '1' : '0'}|${flagElements.length}`;
+  const stateKey = `${uid}|${levelKey}|${followerKey}|${hasRating ? '1' : '0'}|${hasFlags ? '1' : '0'}|${flagElements.length}`;
   if (existing?.dataset.uid === uid && existing.dataset.stateKey === stateKey) return;
   removeUserFlags(link);
 
@@ -199,6 +240,18 @@ function renderUserAccount(
     levelElement.dataset.uid = uid;
     container.append(levelElement);
   }
+  if (hasFollower && account.follower !== null) {
+    const followerElement = createFollowerElement(
+      account.follower,
+      uid,
+      USER_FOLLOWER_CLASS,
+      username,
+      level,
+    );
+    followerElement.dataset.uid = uid;
+    followerElement.dataset.follower = followerKey;
+    container.append(followerElement);
+  }
   if (hasRating && account.rating !== null) {
     container.append(
       createRatingElement(
@@ -208,6 +261,7 @@ function renderUserAccount(
         USER_RATING_CLASS,
         username,
         level,
+        account.follower,
       ),
     );
   }
@@ -502,6 +556,7 @@ export default defineContentScript({
             level: userLevelCache.get(uid),
             rating: userAccountDataCache.get(uid)?.rating,
             ratingCount: userAccountDataCache.get(uid)?.ratingCount,
+            follower: userAccountDataCache.get(uid)?.follower,
           })),
         });
         if (!isBlockedStatusMap(statuses)) {

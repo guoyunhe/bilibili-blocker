@@ -118,5 +118,17 @@
   },
   "minUserRatingNote": {
     "message": "Rating filtering takes effect only after an account has received at least 3 user ratings."
+  },
+  "minUserFollowerSetting": {
+    "message": "Block low-follower accounts"
+  },
+  "minUserFollowerOff": {
+    "message": "Disabled"
+  },
+  "minUserFollowerOption": {
+    "message": "Below $1 followers"
+  },
+  "minUserFollowerNote": {
+    "message": "Follower data comes from the Bilibili Blocker server cache and may be incomplete or outdated."
   }
 }

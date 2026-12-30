@@ -1,18 +1,20 @@
+import { parseFollowerCount } from './follower';
 import { SERVER_API_URL } from './server-api';
 
 export interface UserAccountSummary {
   level: number | null;
+  follower: number | null;
   rating: number | null;
   ratingCount: number;
 }
 
 export function parseUserAccountSummary(value: unknown): UserAccountSummary {
   if (typeof value !== 'object' || value === null) {
-    return { level: null, rating: null, ratingCount: 0 };
+    return { level: null, follower: null, rating: null, ratingCount: 0 };
   }
   const data = (value as { data?: unknown }).data;
   if (typeof data !== 'object' || data === null) {
-    return { level: null, rating: null, ratingCount: 0 };
+    return { level: null, follower: null, rating: null, ratingCount: 0 };
   }
 
   const levelValue = (data as { level?: unknown }).level;
@@ -23,6 +25,7 @@ export function parseUserAccountSummary(value: unknown): UserAccountSummary {
     levelValue <= 6
       ? levelValue
       : null;
+  const follower = parseFollowerCount((data as { follower?: unknown }).follower);
   const ratingValue = (data as { rating?: unknown }).rating;
   const rating =
     typeof ratingValue === 'number' &&
@@ -38,7 +41,7 @@ export function parseUserAccountSummary(value: unknown): UserAccountSummary {
     ratingCountValue >= 0
       ? ratingCountValue
       : 0;
-  return { level, rating, ratingCount };
+  return { level, follower, rating, ratingCount };
 }
 
 export function parseUserLevelResponse(value: unknown): number | null {

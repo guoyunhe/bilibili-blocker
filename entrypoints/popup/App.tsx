@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import type { RuleSource, SetUserEntryResult, UserEntry, UserLists } from '../../types';
+import { normalizeMinUserFollower } from '../../utils/follower';
 import { normalizeMinUserRating } from '../../utils/rating';
 
 import './App.css';
@@ -144,6 +145,24 @@ function App() {
     [config],
   );
 
+  const handleMinUserFollowerChange = useCallback(
+    async (minUserFollower: number) => {
+      const newConfig = {
+        ...config,
+        minUserFollower: normalizeMinUserFollower(minUserFollower),
+      };
+      setConfig(newConfig);
+      await browser.runtime.sendMessage({ type: 'SET_CONFIG', config: newConfig });
+      const tabs = await browser.tabs.query({ url: '*://*.bilibili.com/*' });
+      for (const tab of tabs) {
+        if (tab.id) {
+          browser.tabs.sendMessage(tab.id, { type: 'RULES_UPDATED' });
+        }
+      }
+    },
+    [config],
+  );
+
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
@@ -265,6 +284,7 @@ function App() {
           config={config}
           onMinUserLevelChange={handleMinUserLevelChange}
           onMinUserRatingChange={handleMinUserRatingChange}
+          onMinUserFollowerChange={handleMinUserFollowerChange}
         />
       ) : (
         <SettingsTab config={config} onToggle={handleToggle} />

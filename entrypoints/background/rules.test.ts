@@ -65,6 +65,50 @@ describe('level blocking', () => {
   });
 });
 
+describe('follower blocking', () => {
+  it('blocks accounts below the configured minimum follower count', async () => {
+    await storage.setItem('local:config', { minUserFollower: 1000 });
+
+    expect(await isUidBlocked('123456', 'regular_user', undefined, undefined, undefined, 0)).toBe(
+      true,
+    );
+    expect(await isUidBlocked('123456', 'regular_user', undefined, undefined, undefined, 999)).toBe(
+      true,
+    );
+    expect(
+      await isUidBlocked('123456', 'regular_user', undefined, undefined, undefined, 1000),
+    ).toBe(false);
+  });
+
+  it('lets whitelisted accounts bypass follower blocking', async () => {
+    await storage.setItem('local:config', { minUserFollower: 1000 });
+    await storage.setItem('local:user-lists', {
+      blacklist: [],
+      whitelist: [{ uid: '123456', username: 'regular_user' }],
+    });
+
+    expect(await isUidBlocked('123456', 'regular_user', undefined, undefined, undefined, 0)).toBe(
+      false,
+    );
+  });
+
+  it('combines follower blocking with the whitelist in batch statuses', async () => {
+    await storage.setItem('local:config', { minUserFollower: 1000 });
+    await storage.setItem('local:user-lists', {
+      blacklist: [],
+      whitelist: [{ uid: '3', username: 'whitelisted' }],
+    });
+
+    expect(
+      await getBlockedStatuses([
+        { uid: '1', username: 'low', follower: 0 },
+        { uid: '2', username: 'high', follower: 1000 },
+        { uid: '3', username: 'whitelisted', follower: 0 },
+      ]),
+    ).toEqual({ 1: true, 2: false, 3: false });
+  });
+});
+
 describe('rating blocking', () => {
   it('blocks accounts below the configured minimum rating', async () => {
     await storage.setItem('local:config', { minUserRating: 2.5 });

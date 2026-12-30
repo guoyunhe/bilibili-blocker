@@ -118,5 +118,17 @@
   },
   "minUserRatingNote": {
     "message": "评分屏蔽需要账号至少收到 3 位用户的评价后才会生效。"
+  },
+  "minUserFollowerSetting": {
+    "message": "屏蔽低粉丝账号"
+  },
+  "minUserFollowerOff": {
+    "message": "不屏蔽"
+  },
+  "minUserFollowerOption": {
+    "message": "低于 $1 粉丝"
+  },
+  "minUserFollowerNote": {
+    "message": "粉丝数来自 Bilibili Blocker 服务器的缓存，可能不全或未及时更新。"
   }
 }

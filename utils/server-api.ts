@@ -43,6 +43,7 @@ export interface UserFlag {
 }
 
 export interface UserAccountData {
+  follower: number | null;
   rating: number | null;
   ratingCount: number;
   flags: UserFlag[];
@@ -90,7 +91,9 @@ export async function fetchUserAccount(
   const response = await fetch(`${SERVER_API_URL}/accounts/${uid}`, {
     headers: authHeaders(token),
   });
-  if (response.status === 404) return { rating: null, ratingCount: 0, flags: [] };
+  if (response.status === 404) {
+    return { follower: null, rating: null, ratingCount: 0, flags: [] };
+  }
   if (!response.ok) {
     throw new Error(`Failed to fetch account data for ${uid}: ${response.status}`);
   }
@@ -109,11 +112,21 @@ export async function fetchUserAccount(
     typeof result.data.ratingCount !== 'number' ||
     ('rating' in result.data &&
       result.data.rating !== null &&
-      typeof result.data.rating !== 'number')
+      typeof result.data.rating !== 'number') ||
+    ('follower' in result.data &&
+      result.data.follower !== null &&
+      (typeof result.data.follower !== 'number' ||
+        !Number.isSafeInteger(result.data.follower) ||
+        result.data.follower < 0 ||
+        result.data.follower > 4_294_967_295))
   ) {
     throw new Error(`Invalid account data response for ${uid}`);
   }
   return {
+    follower:
+      'follower' in result.data && typeof result.data.follower === 'number'
+        ? result.data.follower
+        : null,
     rating:
       'rating' in result.data && typeof result.data.rating === 'number' ? result.data.rating : null,
     ratingCount: result.data.ratingCount,

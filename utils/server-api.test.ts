@@ -63,6 +63,7 @@ describe('fetchUserAccount', () => {
           JSON.stringify({
             data: {
               uid: '3546671434697322',
+              follower: 6645,
               rating: 10,
               ratingCount: 1,
               flags: [
@@ -85,6 +86,7 @@ describe('fetchUserAccount', () => {
     );
 
     await expect(fetchUserAccount('3546671434697322')).resolves.toEqual({
+      follower: 6645,
       rating: 10,
       ratingCount: 1,
       flags: [
@@ -106,6 +108,7 @@ describe('fetchUserAccount', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 404 })));
 
     await expect(fetchUserAccount('123')).resolves.toEqual({
+      follower: null,
       rating: null,
       ratingCount: 0,
       flags: [],

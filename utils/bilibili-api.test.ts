@@ -12,17 +12,21 @@ afterEach(() => {
 });
 
 describe('parseUserAccountSummary', () => {
-  it('parses level and rating from the account response', () => {
-    expect(parseUserAccountSummary({ data: { level: 4, rating: 75, ratingCount: 6 } })).toEqual({
+  it('parses level, follower, and rating from the account response', () => {
+    expect(
+      parseUserAccountSummary({ data: { level: 4, follower: 6645, rating: 75, ratingCount: 6 } }),
+    ).toEqual({
       level: 4,
+      follower: 6645,
       rating: 75,
       ratingCount: 6,
     });
   });
 
   it('returns null for missing or invalid values', () => {
-    expect(parseUserAccountSummary({ data: { level: 7, rating: 101 } })).toEqual({
+    expect(parseUserAccountSummary({ data: { level: 7, follower: -1, rating: 101 } })).toEqual({
       level: null,
+      follower: null,
       rating: null,
       ratingCount: 0,
     });
@@ -48,14 +52,18 @@ describe('fetchUserLevel', () => {
   it('requests the account API with the UID', async () => {
     const fetchMock = vi.fn().mockImplementation(
       async () =>
-        new Response(JSON.stringify({ data: { level: 3, rating: 80, ratingCount: 4 } }), {
-          status: 200,
-        }),
+        new Response(
+          JSON.stringify({ data: { level: 3, follower: 1234, rating: 80, ratingCount: 4 } }),
+          {
+            status: 200,
+          },
+        ),
     );
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(fetchUserAccountSummary('12345')).resolves.toEqual({
       level: 3,
+      follower: 1234,
       rating: 80,
       ratingCount: 4,
     });

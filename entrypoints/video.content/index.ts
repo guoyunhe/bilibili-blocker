@@ -76,14 +76,31 @@ function renderRating(
     return;
   }
 
-  container.append(createRatingElement(data.rating, data.ratingCount, uid, undefined, username));
+  container.append(
+    createRatingElement(
+      data.rating,
+      data.ratingCount,
+      uid,
+      undefined,
+      username,
+      undefined,
+      data.follower,
+    ),
+  );
   container.hidden = false;
 }
 
 function renderFlags(container: HTMLElement, uid: string, username: string, data: UserAccountData) {
   if (container.dataset.state === 'ready') return;
   container.dataset.state = 'ready';
-  const flagElements = createFlagElements(data.flags, uid, undefined, username);
+  const flagElements = createFlagElements(
+    data.flags,
+    uid,
+    undefined,
+    username,
+    undefined,
+    data.follower,
+  );
   container.replaceChildren(...flagElements);
   container.hidden = flagElements.length === 0;
 }

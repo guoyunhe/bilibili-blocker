@@ -1,6 +1,7 @@
 import { browser } from 'wxt/browser';
 
 import type { SetUserEntryResult, UserLists } from '../../types';
+import { parseFollowerCount } from '../../utils/follower';
 import { parseProfileLevel } from '../../utils/level';
 import { getUidFromUrl } from '../../utils/uid';
 
@@ -27,13 +28,6 @@ export function getProfileLevel(): number | null {
     if (level !== null) return level;
   }
   return null;
-}
-
-function parseFollowerCount(value: string | null | undefined): number | null {
-  const normalized = value?.replaceAll(',', '').trim();
-  if (!normalized || !/^\d+$/.test(normalized)) return null;
-  const follower = Number(normalized);
-  return Number.isSafeInteger(follower) && follower <= 4_294_967_295 ? follower : null;
 }
 
 export function getProfileFollower(): number | null {

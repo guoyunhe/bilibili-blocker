@@ -26,6 +26,13 @@
   margin-left: 6px;
 }
 
+.bilibili-blocker-video-account-follower {
+  flex: 0 0 max-content;
+  margin-left: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .bilibili-blocker-video-account-rating {
   flex: 0 0 max-content;
   margin-left: 6px;

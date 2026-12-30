@@ -364,3 +364,36 @@
   color: #fb7299;
   font-weight: 600;
 }
+
+.follower-slider-ticks {
+  position: relative;
+  height: 20px;
+  margin-top: 6px;
+}
+
+.follower-slider-tick {
+  position: absolute;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--popup-muted);
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+  white-space: nowrap;
+}
+
+.follower-slider-tick:hover,
+.follower-slider-tick.active {
+  opacity: 1;
+}
+
+.follower-slider-tick.active {
+  color: #fb7299;
+  font-weight: 600;
+}

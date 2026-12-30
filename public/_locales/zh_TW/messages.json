@@ -118,5 +118,17 @@
   },
   "minUserRatingNote": {
     "message": "評分封鎖需要帳號至少收到 3 位使用者的評價後才會生效。"
+  },
+  "minUserFollowerSetting": {
+    "message": "封鎖低粉絲帳號"
+  },
+  "minUserFollowerOff": {
+    "message": "不封鎖"
+  },
+  "minUserFollowerOption": {
+    "message": "低於 $1 粉絲"
+  },
+  "minUserFollowerNote": {
+    "message": "粉絲數來自 Bilibili Blocker 伺服器的快取，可能不完整或未及時更新。"
   }
 }

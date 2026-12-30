@@ -42,6 +42,17 @@ function isValidRatingCount(value: unknown): value is number | null | undefined 
   );
 }
 
+function isValidFollower(value: unknown): value is number | null | undefined {
+  return (
+    value === undefined ||
+    value === null ||
+    (typeof value === 'number' &&
+      Number.isSafeInteger(value) &&
+      value >= 0 &&
+      value <= 4_294_967_295)
+  );
+}
+
 function isBlockedStatusQuery(value: unknown): value is BlockedStatusQuery {
   if (typeof value !== 'object' || value === null) return false;
   const query = value as {
@@ -50,6 +61,7 @@ function isBlockedStatusQuery(value: unknown): value is BlockedStatusQuery {
     level?: unknown;
     rating?: unknown;
     ratingCount?: unknown;
+    follower?: unknown;
   };
   return (
     typeof query.uid === 'string' &&
@@ -57,7 +69,8 @@ function isBlockedStatusQuery(value: unknown): value is BlockedStatusQuery {
     (query.username === undefined || typeof query.username === 'string') &&
     isValidLevel(query.level) &&
     isValidRating(query.rating) &&
-    isValidRatingCount(query.ratingCount)
+    isValidRatingCount(query.ratingCount) &&
+    isValidFollower(query.follower)
   );
 }
 
@@ -72,6 +85,7 @@ export function registerMessageHandlers(): void {
           isValidLevel(message.level) ? message.level : undefined,
           isValidRating(message.rating) ? message.rating : undefined,
           isValidRatingCount(message.ratingCount) ? message.ratingCount : undefined,
+          isValidFollower(message.follower) ? message.follower : undefined,
         );
       case 'GET_BLOCKED_STATUSES': {
         const accounts: unknown = message.accounts;

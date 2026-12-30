@@ -1,5 +1,6 @@
 import type { RuleSource, UserLists } from '../../types';
 import { type FlagDefinition } from '../../utils/flag-definitions';
+import { isFollowerBlocked, normalizeMinUserFollower } from '../../utils/follower';
 import { isLevelBlocked, normalizeMinUserLevel } from '../../utils/level';
 import { isRatingBlocked, normalizeMinUserRating } from '../../utils/rating';
 import { fetchFlagDefinitions, SERVER_URL } from '../../utils/server-api';
@@ -13,6 +14,7 @@ export interface BlockedStatusQuery {
   level?: number | null;
   rating?: number | null;
   ratingCount?: number | null;
+  follower?: number | null;
 }
 
 interface CachedRules {
@@ -207,6 +209,7 @@ export async function getActiveRules(): Promise<string[]> {
 interface BlockingThresholds {
   minUserLevel: number;
   minUserRating: number;
+  minUserFollower: number;
 }
 
 async function getBlockingThresholds(): Promise<BlockingThresholds> {
@@ -214,6 +217,7 @@ async function getBlockingThresholds(): Promise<BlockingThresholds> {
   return {
     minUserLevel: normalizeMinUserLevel(config?.minUserLevel),
     minUserRating: normalizeMinUserRating(config?.minUserRating),
+    minUserFollower: normalizeMinUserFollower(config?.minUserFollower),
   };
 }
 
@@ -222,27 +226,32 @@ async function isBlockedByThresholds(
   level: number | null | undefined,
   rating: number | null | undefined,
   ratingCount: number | null | undefined,
+  follower: number | null | undefined,
   thresholds: BlockingThresholds,
 ): Promise<boolean> {
-  const { minUserLevel, minUserRating } = thresholds;
-  if (minUserLevel <= 0 && minUserRating <= 0) return false;
+  const { minUserLevel, minUserRating, minUserFollower } = thresholds;
+  if (minUserLevel <= 0 && minUserRating <= 0 && minUserFollower <= 0) return false;
 
   let resolvedLevel = level;
   let resolvedRating = rating;
   let resolvedRatingCount = ratingCount;
+  let resolvedFollower = follower;
   const needsLevel = minUserLevel > 0 && typeof resolvedLevel !== 'number';
   const needsRating = minUserRating > 0 && typeof resolvedRating !== 'number';
   const needsRatingCount = minUserRating > 0 && typeof resolvedRatingCount !== 'number';
-  if (needsLevel || needsRating || needsRatingCount) {
+  const needsFollower = minUserFollower > 0 && typeof resolvedFollower !== 'number';
+  if (needsLevel || needsRating || needsRatingCount || needsFollower) {
     const summary = await getUserAccountSummary(uid).catch(() => null);
     if (needsLevel) resolvedLevel = summary?.level ?? null;
     if (needsRating) resolvedRating = summary?.rating ?? null;
     if (needsRatingCount) resolvedRatingCount = summary?.ratingCount ?? null;
+    if (needsFollower) resolvedFollower = summary?.follower ?? null;
   }
 
   return (
     isLevelBlocked(resolvedLevel, minUserLevel) ||
-    isRatingBlocked(resolvedRating, minUserRating, resolvedRatingCount)
+    isRatingBlocked(resolvedRating, minUserRating, resolvedRatingCount) ||
+    isFollowerBlocked(resolvedFollower, minUserFollower)
   );
 }
 
@@ -252,6 +261,7 @@ export async function isUidBlocked(
   level?: number | null,
   rating?: number | null,
   ratingCount?: number | null,
+  follower?: number | null,
 ): Promise<boolean> {
   if (!/^\d+$/.test(uid)) {
     throw new Error(`Invalid account UID: ${uid}`);
@@ -265,7 +275,14 @@ export async function isUidBlocked(
   if (blacklist.has(uid)) return true;
   if ((await getActiveRuleSet(lists)).has(uid)) return true;
 
-  return isBlockedByThresholds(uid, level, rating, ratingCount, await getBlockingThresholds());
+  return isBlockedByThresholds(
+    uid,
+    level,
+    rating,
+    ratingCount,
+    follower,
+    await getBlockingThresholds(),
+  );
 }
 
 export async function getBlockedStatuses(
@@ -276,12 +293,13 @@ export async function getBlockedStatuses(
   const whitelist = new Set(lists.whitelist.map((entry) => entry.uid));
   const thresholds = await getBlockingThresholds();
   const entries = await Promise.all(
-    accounts.map(async ({ uid, username, level, rating, ratingCount }) => {
+    accounts.map(async ({ uid, username, level, rating, ratingCount, follower }) => {
       if (whitelist.has(uid)) return [uid, false] as const;
       const blocked = activeIds.has(uid) || isBlockedUsername(username);
       return [
         uid,
-        blocked || (await isBlockedByThresholds(uid, level, rating, ratingCount, thresholds)),
+        blocked ||
+          (await isBlockedByThresholds(uid, level, rating, ratingCount, follower, thresholds)),
       ] as const;
     }),
   );
