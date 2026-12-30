@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.16.0 - 2026-12-30
+
+### Added
+
+- Display account follower counts on video cards and support blocking low-follower accounts by follower count (fixed stops 0 / 100 / 1000 / 10000 / 100000).
+- Account links on profile pages now include the current follower count so the server can keep account information in sync.
+
+### Improved
+
+- Add notes about data sources and applicability under the level and rating filters.
+
 ## 0.15.0 - 2026-12-28
 
 ### Added
