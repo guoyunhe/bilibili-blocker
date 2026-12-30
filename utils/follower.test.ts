@@ -76,9 +76,16 @@ describe('isFollowerBlocked', () => {
 });
 
 describe('formatFollowerCount', () => {
-  it('formats numbers with thousand separators', () => {
+  it('formats follower counts in compact Chinese units', () => {
     expect(formatFollowerCount(0)).toBe('0');
     expect(formatFollowerCount(6_645)).toBe('6,645');
-    expect(formatFollowerCount(100_000)).toBe('100,000');
+    expect(formatFollowerCount(10_000)).toBe('1万');
+    expect(formatFollowerCount(12_000)).toBe('1.2万');
+    expect(formatFollowerCount(42_340)).toBe('4.2万');
+    expect(formatFollowerCount(197_057)).toBe('19.7万');
+    expect(formatFollowerCount(290_000)).toBe('29万');
+    expect(formatFollowerCount(100_000)).toBe('10万');
+    expect(formatFollowerCount(100_000_000)).toBe('1亿');
+    expect(formatFollowerCount(123_456_789)).toBe('1.2亿');
   });
 });
