@@ -54,6 +54,7 @@ export function formatFollowerCount(follower: number): string {
   const unit = follower >= 100_000_000 ? 100_000_000 : 10_000;
   const unitLabel = follower >= 100_000_000 ? '亿' : '万';
   const value = Math.round((follower / unit) * 10) / 10;
+  if (value >= 10) return `${Math.floor(value)}${unitLabel}`;
   const text = Number.isInteger(value) ? String(value) : value.toFixed(1);
   return `${text}${unitLabel}`;
 }
@@ -72,7 +73,7 @@ export function createFollowerElement(
   element.rel = 'noreferrer';
   element.style.color = 'inherit';
   element.style.textDecoration = 'none';
-  element.textContent = `粉丝 ${formatFollowerCount(follower)}`;
+  element.textContent = `${formatFollowerCount(follower)}粉`;
   element.setAttribute('aria-label', `粉丝数 ${follower}`);
   return element;
 }

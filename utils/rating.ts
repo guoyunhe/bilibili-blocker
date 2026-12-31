@@ -63,9 +63,6 @@ export function createRatingElement(
   value.textContent = formattedRating.value;
   value.style.color = formattedRating.color;
   ratingElement.setAttribute('aria-label', `评分 ${formattedRating.value}，${ratingCount} 个评分`);
-  const count = document.createElement('span');
-  count.textContent = ` (${ratingCount})`;
-  count.style.color = '#666';
-  ratingElement.append(star, ' ', value, count);
+  ratingElement.append(star, value);
   return ratingElement;
 }
