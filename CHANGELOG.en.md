@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.0 - 2026-12-31
+
+### Improved
+
+- Compact the rating display on video cards to `★3.2`, removing the space after the star and the rating count.
+- Format follower counts on video cards compactly (for example `1.2万粉`), truncating counts of 100,000 or more to whole units (for example `357万粉`).
+
 ## 0.16.0 - 2026-12-30
 
 ### Added
