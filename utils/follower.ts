@@ -71,7 +71,6 @@ export function createFollowerElement(
   element.href = getAccountUrl(uid, username, level, follower);
   element.target = '_blank';
   element.rel = 'noreferrer';
-  element.style.color = 'inherit';
   element.style.textDecoration = 'none';
   element.textContent = `${formatFollowerCount(follower)}粉`;
   element.setAttribute('aria-label', `粉丝数 ${follower}`);
