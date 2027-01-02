@@ -77,18 +77,29 @@ describe('isFollowerBlocked', () => {
 
 describe('formatFollowerCount', () => {
   it('formats follower counts in compact Chinese units', () => {
-    expect(formatFollowerCount(0)).toBe('0');
-    expect(formatFollowerCount(6_645)).toBe('6,645');
-    expect(formatFollowerCount(10_000)).toBe('1万');
-    expect(formatFollowerCount(12_000)).toBe('1.2万');
-    expect(formatFollowerCount(42_340)).toBe('4.2万');
-    expect(formatFollowerCount(197_057)).toBe('19万');
-    expect(formatFollowerCount(290_000)).toBe('29万');
-    expect(formatFollowerCount(575_000)).toBe('57万');
-    expect(formatFollowerCount(100_000)).toBe('10万');
-    expect(formatFollowerCount(3_575_000)).toBe('357万');
-    expect(formatFollowerCount(3_579_000)).toBe('357万');
-    expect(formatFollowerCount(100_000_000)).toBe('1亿');
-    expect(formatFollowerCount(123_456_789)).toBe('1.2亿');
+    expect(formatFollowerCount(0, 'zh-CN')).toBe('0');
+    expect(formatFollowerCount(6_645, 'zh-CN')).toBe('6,645');
+    expect(formatFollowerCount(10_000, 'zh-CN')).toBe('1万');
+    expect(formatFollowerCount(12_000, 'zh-CN')).toBe('1.2万');
+    expect(formatFollowerCount(42_340, 'zh-CN')).toBe('4.2万');
+    expect(formatFollowerCount(197_057, 'zh-CN')).toBe('20万');
+    expect(formatFollowerCount(290_000, 'zh-CN')).toBe('29万');
+    expect(formatFollowerCount(575_000, 'zh-CN')).toBe('58万');
+    expect(formatFollowerCount(100_000, 'zh-CN')).toBe('10万');
+    expect(formatFollowerCount(3_575_000, 'zh-CN')).toBe('358万');
+    expect(formatFollowerCount(100_000_000, 'zh-CN')).toBe('1亿');
+    expect(formatFollowerCount(123_456_789, 'zh-CN')).toBe('1.2亿');
+  });
+
+  it('formats follower counts in compact English units', () => {
+    expect(formatFollowerCount(0, 'en')).toBe('0');
+    expect(formatFollowerCount(999, 'en')).toBe('999');
+    expect(formatFollowerCount(1_000, 'en')).toBe('1K');
+    expect(formatFollowerCount(6_645, 'en')).toBe('6.6K');
+    expect(formatFollowerCount(12_345, 'en')).toBe('12K');
+    expect(formatFollowerCount(197_057, 'en')).toBe('197K');
+    expect(formatFollowerCount(3_575_000, 'en')).toBe('3.6M');
+    expect(formatFollowerCount(100_000_000, 'en')).toBe('100M');
+    expect(formatFollowerCount(1_500_000_000, 'en')).toBe('1.5B');
   });
 });
