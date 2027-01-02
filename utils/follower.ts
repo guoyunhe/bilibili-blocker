@@ -1,5 +1,7 @@
 import { getAccountUrl } from './server-api';
 
+import './follower.css';
+
 export const FOLLOWER_THRESHOLDS = [0, 100, 1_000, 10_000, 100_000] as const;
 export const MIN_USER_FOLLOWER = FOLLOWER_THRESHOLDS[0];
 export const MAX_USER_FOLLOWER = FOLLOWER_THRESHOLDS[FOLLOWER_THRESHOLDS.length - 1];

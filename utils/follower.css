@@ -1,0 +1,16 @@
+.bilibili-blocker-video-account-follower {
+  flex: 0 0 max-content;
+  margin-left: 6px;
+  color: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/*
+ * `.video-page-card-small` appends this element to the `.upname` wrapper, which Bilibili's dark
+ * theme does not recolor (only the inner up-name link is), so inheriting makes the text invisible on
+ * dark backgrounds.
+ */
+.video-page-card-small .bilibili-blocker-video-account-follower {
+  color: light-dark(#61666d, #a2a7ae);
+}
